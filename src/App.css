@@ -1,0 +1,3243 @@
+/* ---------- Layout de base ---------- */
+@keyframes home-luna-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* ---------- Boutons magnétiques ---------- */
+.magnetic-button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 0.9rem 2.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--white);
+  backdrop-filter: blur(12px);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.magnetic-button:hover {
+  border-color: var(--purple-light);
+  box-shadow: 0 0 24px var(--purple-glow);
+}
+
+.magnetic-button.btn-primary {
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  border-color: transparent;
+}
+
+.magnetic-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.dashboard-luna-cta {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.75rem 1.8rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  box-shadow: 0 0 24px var(--purple-glow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  white-space: nowrap;
+}
+
+.dashboard-luna-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 36px rgba(155, 89, 182, 0.8);
+}
+
+.button-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--purple-light) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ---------- Notification voix ---------- */
+.luna-voice-toast {
+  position: fixed;
+  top: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 0.6rem 1.4rem;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--purple-light);
+}
+
+/* ---------- Pages Auth ---------- */
+.auth-page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: radial-gradient(ellipse at top, #14091f 0%, var(--black) 65%);
+}
+
+.auth-mini-luna {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 0 30px var(--purple-glow);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-card h2 {
+  text-align: center;
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--purple-light);
+}
+
+.auth-card input {
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--white);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+}
+
+.auth-card input:focus {
+  outline: none;
+  border-color: var(--purple-light);
+}
+
+.auth-error {
+  color: #ff8a8a;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.field-error {
+  color: #ff8a8a;
+  font-size: 0.78rem;
+  margin-top: 0.25rem;
+}
+
+.field-hint {
+  opacity: 0.5;
+  font-size: 0.75rem;
+  margin-top: 0.2rem;
+}
+
+.security-alert {
+  font-size: 0.85rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(255, 138, 138, 0.1);
+  border: 1px solid rgba(255, 138, 138, 0.4);
+  color: #ff8a8a;
+  margin: 0;
+}
+
+.security-alert.warning {
+  background: rgba(155, 89, 182, 0.12);
+  border-color: var(--glass-border);
+  color: var(--purple-light);
+}
+
+.auth-trial-note {
+  text-align: center;
+  color: var(--purple-light);
+  font-size: 0.85rem;
+  margin: -0.5rem 0 0.5rem;
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.mode-choice {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.mode-choice button {
+  flex: 1;
+  padding: 0.6rem;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--white);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.mode-choice button.active {
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  border-color: transparent;
+}
+
+/* ---------- Coquille commune (menu latéral unique + menu avatar) ---------- */
+.app-layout {
+  min-height: 100svh;
+  display: flex;
+  background: radial-gradient(ellipse at top, #14091f 0%, var(--black) 60%);
+}
+
+.app-sidebar-toggle {
+  position: fixed;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 50;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(123, 47, 190, 0.4);
+  background: rgba(20, 10, 30, 0.7);
+  color: var(--white);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  font-size: 1rem;
+}
+
+.app-sidebar {
+  /* Sticky (pas fixed) : reste ancré en haut du viewport pendant que le contenu central
+     défile, sans avoir à compenser sa largeur avec une marge manuelle sur le reste du
+     layout — elle continue de participer au flex row normalement. */
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  z-index: 20;
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: rgba(10, 6, 20, 0.7);
+  border-right: 1px solid rgba(123, 47, 190, 0.25);
+  backdrop-filter: blur(20px);
+  padding: 4.5rem 1rem 1rem;
+  height: 100svh;
+  overflow-y: auto;
+  transition: margin-left 0.3s ease, opacity 0.2s ease;
+}
+
+.app-sidebar.closed {
+  margin-left: -280px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app-sidebar-logo img {
+  height: 32px;
+  margin-bottom: 0.5rem;
+}
+
+.app-sidebar-luna-link {
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--white);
+  font-weight: 700;
+  background: rgba(123, 47, 190, 0.18);
+  margin-bottom: 0.5rem;
+}
+
+.app-sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.app-sidebar-section {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(123, 47, 190, 0.2);
+}
+
+.app-sidebar-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+  padding: 0 0.3rem 0.4rem;
+}
+
+.app-sidebar-add {
+  background: none;
+  border: 1px solid var(--glass-border);
+  color: var(--white);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  line-height: 1;
+  font-size: 0.85rem;
+}
+
+.app-sidebar-project-form {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0 0.3rem 0.5rem;
+}
+
+.app-sidebar-project-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--white);
+  font-size: 0.8rem;
+}
+
+.app-sidebar-project-form button {
+  background: rgba(123, 47, 190, 0.3);
+  border: 1px solid rgba(123, 47, 190, 0.5);
+  color: var(--white);
+  border-radius: 8px;
+  padding: 0 0.7rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.app-sidebar-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.app-sidebar-tools a {
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--white);
+  opacity: 0.75;
+  font-size: 0.85rem;
+}
+
+.app-sidebar-tools a.active,
+.app-sidebar-tools a:hover {
+  opacity: 1;
+  background: rgba(155, 89, 182, 0.18);
+}
+
+.app-sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(123, 47, 190, 0.2);
+}
+
+.app-sidebar-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.app-sidebar-footer a {
+  color: var(--white);
+  opacity: 0.75;
+  text-decoration: none;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.3rem;
+}
+
+.app-sidebar-footer a.active,
+.app-sidebar-footer a:hover {
+  opacity: 1;
+}
+
+.app-sidebar-signout {
+  background: none;
+  border: 1px solid var(--glass-border);
+  color: rgba(255, 255, 255, 0.75);
+  padding: 0.5rem 0.8rem;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-family: var(--font-serif);
+  text-align: left;
+}
+
+.app-sidebar-signout:hover {
+  color: var(--white);
+  border-color: var(--purple-light);
+}
+
+@media (max-width: 768px) {
+  .app-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .app-sidebar.closed {
+    margin-left: -100%;
+  }
+}
+
+.luna-home-greeting {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.luna-home-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.luna-home-suggestions button {
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(123, 47, 190, 0.4);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--white);
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.luna-home-suggestions button:hover {
+  background: rgba(123, 47, 190, 0.2);
+  border-color: var(--purple-light);
+}
+
+.trial-banner {
+  padding: 0.75rem 1.25rem;
+  border-radius: 14px;
+  background: rgba(155, 89, 182, 0.15);
+  border: 1px solid var(--glass-border);
+  font-size: 0.9rem;
+}
+
+.trial-banner a {
+  color: var(--purple-light);
+  font-weight: 700;
+}
+
+.dashboard-main {
+  /* Cette page n'a plus de widget flottant réservant de l'espace en bas (LUNA vit sur sa
+     propre page /luna désormais) — le padding-bottom excessif d'avant n'a plus lieu d'être. */
+  padding: 2rem 2.5rem 3rem;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.dashboard-header h1 {
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  margin: 0;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+
+.dashboard-tile {
+  padding: 1.5rem;
+}
+
+.dashboard-luna-hero {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.75rem 2rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(123, 47, 190, 0.18), rgba(14, 16, 36, 0.45));
+}
+
+.dashboard-luna-hero-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  border: 2px solid var(--purple-light);
+  box-shadow: 0 0 24px var(--purple-glow);
+  flex-shrink: 0;
+}
+
+.dashboard-luna-hero h2 {
+  margin: 0 0 0.25rem;
+  color: var(--white);
+}
+
+.dashboard-luna-hero p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+}
+
+.dashboard-luna-hero-cta {
+  margin-left: auto;
+  animation: luna-cta-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes luna-cta-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 24px var(--purple-glow);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(155, 89, 182, 0.8);
+  }
+}
+
+.dashboard-tile h3 {
+  margin: 0 0 0.5rem;
+  color: var(--purple-light);
+}
+
+.dashboard-panel {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dashboard-note {
+  font-size: 0.8rem;
+  opacity: 0.6;
+}
+
+.connect-button {
+  align-self: flex-start;
+  padding: 0.6rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(155, 89, 182, 0.15);
+  color: var(--white);
+  cursor: not-allowed;
+}
+
+.connect-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dashboard-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.dashboard-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.dashboard-back-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--purple-light);
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  text-decoration: none;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+
+.dashboard-back-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.inline-form {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.inline-form input {
+  flex: 1;
+  min-width: 160px;
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--white);
+  font-family: var(--font-serif);
+}
+
+.inline-form button {
+  padding: 0.6rem 1.4rem;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  color: var(--white);
+  cursor: pointer;
+}
+
+.item-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.item-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.item-list li.done span,
+.item-list li.done label {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.item-list li button {
+  background: none;
+  border: none;
+  color: var(--white);
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.item-list li button:hover {
+  opacity: 1;
+  color: #ff8a8a;
+}
+
+.priority-tag {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  text-transform: capitalize;
+  border: 1px solid var(--glass-border);
+  opacity: 0.8;
+}
+
+.priority-tag.priority-haute {
+  border-color: #ff8a8a;
+  color: #ff8a8a;
+}
+
+.priority-tag.priority-normale {
+  border-color: var(--purple-light);
+  color: var(--purple-light);
+}
+
+.priority-tag.priority-basse {
+  opacity: 0.5;
+}
+
+.item-list select {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--white);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  padding: 0.3rem 0.5rem;
+}
+
+/* ---------- Widget LUNA (dashboard) ---------- */
+.luna-widget {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 320px;
+  max-height: 420px;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  z-index: 15;
+}
+
+.luna-widget-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.luna-widget-header img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 16px var(--purple-glow);
+  transition: box-shadow 0.3s ease;
+}
+
+.luna-avatar-ring {
+  position: relative;
+  display: inline-flex;
+  animation: luna-breathe 4s ease-in-out infinite;
+}
+
+.luna-avatar-ring::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid var(--purple-light);
+  opacity: 0;
+}
+
+.luna-avatar-ring.is-speaking::before {
+  animation: luna-halo-ring 1.2s ease-out infinite;
+}
+
+.luna-widget-header img.is-speaking {
+  animation: luna-pulse 0.9s ease-in-out infinite;
+}
+
+.luna-widget-header img.is-listening {
+  box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.35), 0 0 22px var(--purple-glow);
+}
+
+.luna-widget-header img.is-thinking {
+  animation: luna-pulse-thinking 1.4s ease-in-out infinite;
+}
+
+@keyframes luna-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 16px var(--emotion-glow, var(--purple-glow));
+  }
+  50% {
+    box-shadow: 0 0 30px var(--emotion-glow, var(--purple-glow)), 0 0 50px var(--emotion-glow, rgba(155, 89, 182, 0.5));
+  }
+}
+
+@keyframes luna-pulse-thinking {
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.4);
+  }
+}
+
+/* Respiration douce et continue : LUNA reste "vivante" même silencieuse. */
+@keyframes luna-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+/* Anneau qui se propage vers l'extérieur pendant qu'elle parle, en plus du halo. */
+@keyframes luna-halo-ring {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+.luna-widget-header div {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+}
+
+.luna-widget-header span {
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.luna-widget-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  max-height: 260px;
+}
+
+.luna-message {
+  padding: 0.5rem 0.8rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  max-width: 90%;
+}
+
+.luna-message.assistant {
+  background: rgba(155, 89, 182, 0.18);
+  align-self: flex-start;
+}
+
+.luna-message.user {
+  background: rgba(255, 255, 255, 0.08);
+  align-self: flex-end;
+}
+
+.luna-message-cta {
+  display: block;
+  width: fit-content;
+  margin-top: 0.6rem;
+  padding: 0.45rem 1.1rem;
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+
+.luna-widget-input {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.luna-widget-input input {
+  flex: 1;
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--white);
+  font-size: 0.85rem;
+}
+
+.luna-widget-input button {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  color: var(--white);
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.luna-widget-input button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.luna-mic-button {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--white);
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.luna-mic-button:hover:not(:disabled) {
+  border-color: var(--purple-light);
+}
+
+.luna-mic-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.luna-mic-button.active {
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  box-shadow: 0 0 0 4px rgba(155, 89, 182, 0.25);
+  animation: luna-mic-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes luna-mic-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px rgba(155, 89, 182, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(155, 89, 182, 0.12);
+  }
+}
+
+/* ---------- Badge sécurité BASSIL ---------- */
+.security-badge {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+}
+
+.security-badge-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(123, 47, 190, 0.3);
+  border: 1px solid var(--purple);
+}
+
+.security-badge-name {
+  color: var(--purple-light);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+}
+
+.security-badge-status {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.7rem;
+}
+
+.bassil-mini-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.bassil-mini-badge img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--purple);
+  box-shadow: 0 0 15px rgba(123, 47, 190, 0.6);
+}
+
+.bassil-mini-badge span {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+}
+
+/* ---------- Navigation publique ---------- */
+.public-layout {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 1rem;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  color: var(--white);
+}
+
+.navbar-logo-icon {
+  height: 52px;
+  width: auto;
+  object-fit: contain;
+}
+
+.navbar-side-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+  margin-right: 1rem;
+}
+
+.lang-toggle {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--white);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.lang-toggle:hover {
+  border-color: var(--purple-light);
+}
+
+.navbar-burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.navbar-burger span {
+  display: block;
+  height: 2px;
+  background: var(--white);
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.navbar-burger.active span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.navbar-burger.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.navbar-burger.active span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.navbar-links a {
+  text-decoration: none;
+  font-size: 0.9rem;
+  color: var(--white);
+  opacity: 0.75;
+}
+
+.navbar-links a.active,
+.navbar-links a:hover {
+  opacity: 1;
+  color: var(--purple-light);
+}
+
+.navbar-auth {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.navbar-btn-inscription {
+  padding: 0.5rem 1.2rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  opacity: 1 !important;
+  color: var(--white) !important;
+}
+
+.public-main {
+  flex: 1;
+}
+
+.newsletter-block {
+  max-width: 480px;
+  margin: 2rem auto 0;
+  padding: 0 1.5rem;
+  text-align: center;
+}
+
+.newsletter-block h3 {
+  margin: 0 0 0.4rem;
+  font-style: italic;
+}
+
+.newsletter-block p {
+  opacity: 0.75;
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+}
+
+.newsletter-block .inline-form {
+  justify-content: center;
+}
+
+.public-footer {
+  text-align: center;
+  padding: 2rem 1rem 1.5rem;
+  font-size: 0.8rem;
+  opacity: 0.5;
+}
+
+.legal-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.legal-footer-links a {
+  text-decoration: none;
+  color: var(--white);
+  opacity: 0.8;
+  font-size: 0.8rem;
+}
+
+.legal-footer-links a:hover {
+  opacity: 1;
+  color: var(--purple-light);
+}
+
+/* ---------- Pages légales ---------- */
+.legal-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.legal-list strong {
+  color: var(--purple-light);
+  margin-right: 0.4rem;
+}
+
+.legal-copyright {
+  text-align: center;
+  opacity: 0.5;
+  font-size: 0.8rem;
+}
+
+/* ---------- Pages publiques génériques ---------- */
+.page-container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.page-hero {
+  text-align: center;
+  padding: 2rem 0 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.page-hero-photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  border: 2px solid var(--purple);
+  box-shadow: 0 0 30px var(--purple-glow);
+  margin-bottom: 0.5rem;
+}
+
+.page-hero-subtitle {
+  color: var(--purple-light);
+  opacity: 0.9;
+}
+
+.page-block {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.page-block h2 {
+  margin: 0;
+}
+
+.page-cta {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0 2rem;
+}
+
+.values-grid,
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem;
+}
+
+.value-item strong {
+  color: var(--purple-light);
+}
+
+.value-item p {
+  margin: 0.4rem 0 0;
+  opacity: 0.85;
+  font-size: 0.9rem;
+}
+
+.team-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.3rem;
+  padding: 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.team-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  background: rgba(123, 47, 190, 0.25);
+  border: 1px solid var(--purple);
+}
+
+.team-card span {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+/* ---------- Nos services ---------- */
+.modes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.mode-card {
+  padding: 2rem;
+  text-align: center;
+}
+
+.mode-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.pricing-card {
+  position: relative;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.pricing-card.highlighted {
+  border-color: var(--purple-light);
+  box-shadow: 0 0 30px var(--purple-glow);
+  transform: scale(1.04);
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .pricing-card.highlighted {
+    transform: none;
+  }
+}
+
+.pricing-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  padding: 0.25rem 1rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+}
+
+.pricing-tagline {
+  opacity: 0.7;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.pricing-price {
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--white);
+}
+
+.pricing-price span {
+  font-size: 1rem;
+  color: var(--purple-light);
+}
+
+.pricing-price small {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.6;
+  font-style: normal;
+}
+
+.pricing-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+  text-align: left;
+}
+
+.pricing-card .magnetic-button {
+  align-self: center;
+  margin-top: auto;
+}
+
+/* ---------- Prestations ---------- */
+.prestations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.prestation-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.prestation-image {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 14px;
+  opacity: 0.85;
+}
+
+.prestation-icon {
+  font-size: 1.5rem;
+}
+
+/* ---------- Blog ---------- */
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.blog-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.blog-cover {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  object-position: top;
+}
+
+.blog-card-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.blog-date {
+  font-size: 0.75rem;
+  color: var(--purple-light);
+  text-transform: capitalize;
+}
+
+.blog-card-body h3 {
+  margin: 0;
+}
+
+.blog-card-body p {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+/* ---------- Page 404 ---------- */
+.not-found-page {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #14091f 0%, var(--black) 70%);
+}
+
+.not-found-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 30%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1.5px 1.5px at 70% 15%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 40% 70%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 85% 60%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 55% 85%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 10% 80%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 90% 25%, rgba(255, 255, 255, 0.7), transparent);
+  background-repeat: repeat;
+  background-size: 100% 100%;
+  animation: not-found-twinkle 5s ease-in-out infinite;
+}
+
+@keyframes not-found-twinkle {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.not-found-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 2rem;
+  max-width: 560px;
+}
+
+.not-found-code {
+  font-size: clamp(4rem, 12vw, 7rem);
+  font-weight: 700;
+  font-style: italic;
+  margin: 0;
+  background: linear-gradient(135deg, #fff 0%, var(--purple-light) 50%, #fff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 30px var(--purple-glow));
+}
+
+.not-found-content h1 {
+  font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+  margin: 0.5rem 0 1rem;
+}
+
+.not-found-subtitle {
+  color: var(--purple-light);
+  opacity: 0.85;
+  margin-bottom: 2rem;
+}
+
+/* ---------- Contact ---------- */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.contact-info p {
+  margin: 0 0 0.75rem;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.contact-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--purple-light);
+}
+
+.contact-form input,
+.contact-form textarea {
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--white);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  resize: vertical;
+}
+
+.footer-support {
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- Bouton WhatsApp flottant ---------- */
+.whatsapp-button {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 16;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  box-shadow: 0 0 20px var(--purple-glow);
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.whatsapp-button:hover {
+  transform: scale(1.08);
+}
+
+/* ---------- Badge SSL ---------- */
+.ssl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+}
+
+/* ---------- Avis clients ---------- */
+.stars-input {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.stars-input .star {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  color: rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  padding: 0;
+}
+
+.stars-input .star.active {
+  color: var(--purple-light);
+}
+
+.stars-input .star:disabled {
+  cursor: default;
+}
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.review-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.review-luna-response {
+  font-style: italic;
+  color: var(--purple-light);
+  opacity: 0.9;
+  font-size: 0.85rem;
+}
+
+/* ---------- Écran de chargement entre pages ---------- */
+.route-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--black);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  animation: route-loading-fade 0.5s ease forwards;
+}
+
+@keyframes route-loading-fade {
+  0% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.route-loading-logo {
+  height: 64px;
+  width: auto;
+  animation: route-loading-pulse 1s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px var(--purple-glow));
+}
+
+@keyframes route-loading-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+.route-loading-text {
+  font-style: italic;
+  font-weight: 700;
+  color: var(--purple-light);
+  letter-spacing: 0.1em;
+}
+
+/* ---------- Admin ---------- */
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1.25rem;
+}
+
+.admin-stat-number {
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  margin: 0;
+  color: var(--white);
+}
+
+/* ---------- Recherche globale ---------- */
+.global-search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(5, 6, 26, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+}
+
+.global-search-modal {
+  width: 100%;
+  max-width: 560px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.global-search-modal input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--white);
+  font-size: 1rem;
+}
+
+.global-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.global-search-results li {
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  display: flex;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.global-search-results li:hover {
+  background: rgba(155, 89, 182, 0.15);
+}
+
+.global-search-results li.no-results {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.global-search-type {
+  color: var(--purple-light);
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.global-search-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  opacity: 0.5;
+  text-align: right;
+}
+
+/* ---------- Onboarding ---------- */
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(5, 6, 26, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.onboarding-modal {
+  max-width: 440px;
+  width: 100%;
+  padding: 2.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.onboarding-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  border: 2px solid var(--purple);
+  box-shadow: 0 0 30px var(--purple-glow);
+}
+
+.onboarding-dots {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.onboarding-dots .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.onboarding-dots .dot.active {
+  background: var(--purple-light);
+}
+
+.onboarding-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.onboarding-skip {
+  background: none;
+  border: none;
+  color: var(--white);
+  opacity: 0.5;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+/* ---------- Paiement Pro/Business (activation par email) ---------- */
+.pro-payment-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(5, 6, 26, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.pro-payment-modal {
+  position: relative;
+  max-width: 460px;
+  width: 100%;
+  padding: 2.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.pro-payment-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  color: var(--white);
+  opacity: 0.6;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.pro-payment-close:hover {
+  opacity: 1;
+}
+
+.pro-payment-steps {
+  line-height: 1.7;
+}
+
+.pro-payment-badge {
+  background: rgba(123, 47, 190, 0.25);
+  border: 1px solid var(--purple);
+  border-radius: 999px;
+  padding: 0.4rem 1.1rem;
+  font-size: 0.85rem;
+}
+
+.pro-payment-mailto {
+  text-decoration: none;
+}
+
+.pro-payment-close-btn {
+  margin-top: 0.5rem;
+}
+
+/* ---------- Paramètres ---------- */
+.settings-section {
+  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--glass-border);
+}
+
+.settings-section:first-of-type {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: none;
+}
+
+.profile-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  border: 2px solid var(--purple);
+}
+
+.profile-avatar-upload {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--white);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.settings-section h3 {
+  margin: 0 0 0.5rem;
+  color: var(--purple-light);
+}
+
+.settings-section select {
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(20, 12, 30, 0.85);
+  color: var(--white);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-style: italic;
+}
+
+/* Les <option> d'un <select> ignorent souvent le style du parent selon le navigateur/OS —
+   ce n'est pas garanti à 100% partout, mais on force ce qu'on peut contrôler. */
+.settings-section select option {
+  background: #14091f;
+  color: var(--white);
+  font-weight: 700;
+  font-style: italic;
+}
+
+.danger-button {
+  padding: 0.6rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 138, 138, 0.5);
+  background: rgba(255, 138, 138, 0.08);
+  color: #ff8a8a;
+  cursor: pointer;
+}
+
+.danger-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.danger-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.danger-confirm-actions button[type='button'] {
+  background: none;
+  border: none;
+  color: var(--white);
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.memory-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--glass-border);
+  transition: background 0.25s ease;
+  flex-shrink: 0;
+}
+
+.toggle-switch.on {
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  border-color: transparent;
+}
+
+.toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--white);
+  transition: transform 0.25s ease;
+}
+
+.toggle-switch.on .toggle-knob {
+  transform: translateX(20px);
+}
+
+.settings-subtitle {
+  color: var(--purple-light);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.memory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.memory-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+}
+
+.memory-category {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--purple-light);
+  flex-shrink: 0;
+}
+
+.memory-content {
+  flex: 1;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.memory-delete {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.memory-delete:hover {
+  opacity: 1;
+}
+
+/* ---------- Article de blog ---------- */
+.blog-card-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.blog-post {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.blog-back-link {
+  color: var(--purple-light);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.blog-post-cover {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 16px;
+}
+
+.blog-post p {
+  line-height: 1.7;
+  opacity: 0.9;
+}
+
+.blog-share {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--glass-border);
+}
+
+.blog-share a {
+  color: var(--purple-light);
+  text-decoration: none;
+}
+
+/* ---------- Mode hors ligne ---------- */
+.offline-banner {
+  padding: 0.75rem 1.25rem;
+  border-radius: 14px;
+  background: rgba(255, 138, 138, 0.1);
+  border: 1px solid rgba(255, 138, 138, 0.35);
+  color: #ff8a8a;
+  font-size: 0.85rem;
+}
+
+/* ---------- Usage / limites de plan (liste sobre, dans Paramètres) ---------- */
+.plan-badge {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  color: var(--white);
+}
+
+.plan-badge.plan-free {
+  color: var(--purple-light);
+  border-color: var(--purple-light);
+}
+
+.plan-badge.plan-pro,
+.plan-badge.plan-business {
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  border-color: transparent;
+}
+
+.usage-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.usage-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  opacity: 0.9;
+}
+
+.usage-upgrade-link {
+  align-self: flex-start;
+  color: var(--purple-light);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.usage-upgrade-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Page LUNA (voix) ---------- */
+.luna-page {
+  /* flex:1 + min-width:0 : sans ça, en tant qu'élément flex du rang .app-layout (à côté de la
+     sidebar), cette page ne réclamait pas automatiquement le reste de la largeur disponible —
+     une des causes de "LUNA n'est pas réellement au centre" / espace mal réparti. */
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #14091f 0%, var(--black) 70%);
+  display: flex;
+  flex-direction: row;
+}
+
+.luna-page-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 30%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1.5px 1.5px at 70% 15%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 40% 70%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 85% 60%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 55% 85%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 10% 80%, rgba(255, 255, 255, 0.5), transparent);
+  animation: not-found-twinkle 5s ease-in-out infinite;
+}
+
+.luna-new-chat {
+  padding: 0.7rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(123, 47, 190, 0.4);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--white);
+  cursor: pointer;
+  font-size: 0.85rem;
+  text-align: left;
+  margin-bottom: 1rem;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.luna-new-chat:hover {
+  background: rgba(123, 47, 190, 0.2);
+  border-color: var(--purple-light);
+}
+
+.luna-chat-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.luna-chat-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 12px;
+  transition: background 0.2s ease;
+}
+
+.luna-chat-item:hover,
+.luna-chat-item.active {
+  background: rgba(123, 47, 190, 0.15);
+}
+
+.luna-chat-item-select {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  background: none;
+  border: none;
+  color: var(--white);
+  cursor: pointer;
+  padding: 0.6rem 0.7rem;
+  text-align: left;
+}
+
+.luna-chat-item-title {
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  width: 100%;
+}
+
+.luna-chat-item-date {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.luna-chat-item-delete {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  padding: 0.4rem;
+  font-size: 0.85rem;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  flex-shrink: 0;
+}
+
+.luna-chat-item:hover .luna-chat-item-delete {
+  opacity: 1;
+}
+
+.luna-chat-item-delete:hover {
+  color: #ff8a8a;
+}
+
+.luna-chat-item-confirm {
+  display: flex;
+  gap: 0.2rem;
+  flex-shrink: 0;
+  padding-right: 0.5rem;
+}
+
+.luna-chat-item-confirm button {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.4rem;
+  color: var(--white);
+}
+
+
+.luna-hands-free-button {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(123, 47, 190, 0.4) !important;
+  font-size: 1.1rem !important;
+}
+
+.luna-hands-free-button:hover:not(:disabled) {
+  background: rgba(123, 47, 190, 0.2) !important;
+}
+
+.luna-hands-free-button.on {
+  background: linear-gradient(135deg, var(--purple), var(--purple-light)) !important;
+  border-color: transparent !important;
+  box-shadow: 0 0 16px var(--purple-glow);
+}
+
+.luna-project-select {
+  align-self: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(123, 47, 190, 0.4);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+}
+
+.luna-page-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 1rem 1.5rem 2.5rem;
+  max-width: 860px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.luna-page-messages {
+  width: 100%;
+  max-height: 32svh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.luna-mic-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.luna-mic-wrap {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.luna-mic-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #7b2fbe, #9b59b6, #e040fb, #7b2fbe);
+  animation: luna-ring-spin 7s linear infinite;
+}
+
+.luna-mic-wrap.luna-mic-listening .luna-mic-ring {
+  animation: luna-ring-spin 2s linear infinite;
+}
+
+@keyframes luna-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.luna-mic-ripple {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 2px solid rgba(155, 89, 182, 0.6);
+  animation: luna-ripple-expand 1.6s ease-out infinite;
+  pointer-events: none;
+}
+
+.luna-mic-ripple-delay {
+  animation-delay: 0.8s;
+}
+
+@keyframes luna-ripple-expand {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.luna-mic-big {
+  /* Le flou coloré par émotion (box-shadow) a été retiré à la demande explicite — seul
+     .luna-mic-ring (le cercle net qui tourne) reste comme indicateur visuel autour de
+     l'avatar. Les classes luna-mic-emotion-* et la variable --emotion-glow ont été retirées
+     avec lui puisque plus rien ne les utilise. */
+  position: relative;
+  z-index: 1;
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  color: var(--white);
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.luna-mic-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+  pointer-events: none;
+}
+
+.luna-mic-big:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.luna-mic-big:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Écoute et réflexion restent indiquées par .luna-mic-ring (vitesse de rotation) et le texte
+   de statut sous l'avatar — plus par un halo sur le bouton lui-même. */
+.luna-mic-big.luna-mic-speaking {
+  animation: luna-mic-speak 0.4s ease-in-out infinite;
+}
+
+/* LUNA "vivante" pendant qu'elle parle : légère oscillation, sans halo. */
+@keyframes luna-mic-speak {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.06) translateY(-3px);
+  }
+}
+
+/* Avatar LUNA (accueil) pendant la salutation vocale : même logique que le micro de /luna.
+   Référençait "float", un @keyframes qui n'a jamais existé dans ce fichier — l'animation ne
+   jouait donc jamais (aucune erreur visible, juste un avatar statique). Corrigé en réutilisant
+   home-luna-float, déjà défini plus haut avec exactement le même rythme (4s ease-in-out). */
+.luna-hero-avatar {
+  animation: home-luna-float 4s ease-in-out infinite;
+  transition: transform 0.5s ease, box-shadow 0.5s ease;
+}
+
+.luna-hero-avatar.is-speaking {
+  animation: luna-speak 0.4s ease-in-out infinite;
+}
+
+@keyframes luna-speak {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+    box-shadow: 0 0 60px rgba(123, 47, 190, 0.9), 0 0 120px rgba(123, 47, 190, 0.4);
+  }
+  50% {
+    transform: scale(1.06) translateY(-3px);
+    box-shadow: 0 0 90px rgba(123, 47, 190, 1), 0 0 160px rgba(123, 47, 190, 0.55);
+  }
+}
+
+/* Petit égaliseur violet affiché sous l'avatar/le micro pendant que LUNA parle. */
+.luna-eq {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  height: 0;
+  margin-top: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: height 0.5s ease, margin-top 0.5s ease, opacity 0.4s ease;
+}
+
+.luna-eq.is-speaking {
+  height: 22px;
+  margin-top: 10px;
+  opacity: 1;
+}
+
+.luna-eq span {
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #9b59b6, #7b2fbe);
+  box-shadow: 0 0 8px rgba(155, 89, 182, 0.8);
+  animation: luna-eq-bar 0.9s ease-in-out infinite;
+}
+
+.luna-eq span:nth-child(1) {
+  height: 8px;
+  animation-delay: 0s;
+}
+
+.luna-eq span:nth-child(2) {
+  height: 18px;
+  animation-delay: 0.15s;
+}
+
+.luna-eq span:nth-child(3) {
+  height: 12px;
+  animation-delay: 0.3s;
+}
+
+.luna-eq span:nth-child(4) {
+  height: 20px;
+  animation-delay: 0.45s;
+}
+
+@keyframes luna-eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.luna-mic-status {
+  color: var(--purple-light);
+  font-style: italic;
+  margin: 0;
+}
+
+.luna-thinking-bubble {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.luna-thinking-dots {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.luna-thinking-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--purple-light);
+  animation: luna-thinking-dot 1.2s ease-in-out infinite;
+}
+
+.luna-thinking-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.luna-thinking-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes luna-thinking-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.luna-live-transcript {
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.luna-page-input {
+  /* Toujours accessible sans avoir à faire défiler, comme ChatGPT — reste collée en bas du
+     viewport même sur une longue conversation. Le fond dégradé évite que le texte défilant
+     ne passe visuellement "sous" la barre. */
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0 0.25rem;
+  background: linear-gradient(to top, var(--black) 55%, transparent);
+}
+
+.luna-page-input input {
+  flex: 1;
+  /* Sans ça, un <input> flex ne descend jamais sous sa largeur de contenu intrinsèque : sur
+     petit écran il pousse le bouton d'envoi hors du cadre au lieu de rétrécir (clippé par
+     overflow-x:hidden sur body, donc invisible/inaccessible plutôt qu'un simple débordement
+     visible) — c'était la cause exacte du champ "coupé". */
+  min-width: 0;
+  padding: 0.8rem 1.4rem;
+  border-radius: 30px;
+  border: 1px solid rgba(123, 47, 190, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-family: var(--font-serif);
+  outline: none;
+}
+
+.luna-page-input input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.luna-page-input button {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 30px;
+  border: none;
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  color: #fff;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.luna-page-input button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(123, 47, 190, 0.6);
+}
+
+.luna-page-input button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.luna-attach-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.luna-attach-button {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(123, 47, 190, 0.4) !important;
+  font-size: 1.1rem !important;
+}
+
+.luna-attach-button:hover:not(:disabled) {
+  background: rgba(123, 47, 190, 0.2) !important;
+}
+
+.luna-attach-menu {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 220px;
+  padding: 0.4rem;
+  background: rgba(10, 8, 30, 0.97);
+  border: 1px solid rgba(123, 47, 190, 0.4);
+  border-radius: 14px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  z-index: 60;
+}
+
+.luna-attach-menu button {
+  background: none;
+  border: none;
+  color: var(--white);
+  text-align: left;
+  padding: 0.6rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-family: var(--font-serif);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.luna-attach-menu button:hover {
+  background: rgba(155, 89, 182, 0.18);
+}
+
+.luna-attachment-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.9rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(123, 47, 190, 0.3);
+  font-size: 0.82rem;
+}
+
+.luna-attachment-preview img {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.luna-attachment-doc {
+  font-size: 1.2rem;
+}
+
+.luna-attachment-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.luna-attachment-preview button {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.luna-attachment-preview button:hover {
+  color: #ff8a8a;
+}
+
+.luna-message-attachment {
+  margin-bottom: 0.4rem;
+}
+
+.luna-message-attachment img {
+  max-width: 180px;
+  max-height: 180px;
+  border-radius: 12px;
+  display: block;
+}
+
+.luna-message-attachment span {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.luna-limit-reminder {
+  margin: 0.5rem 0 0;
+  font-size: 0.78rem;
+  opacity: 0.6;
+  text-align: center;
+}
+
+/* ---------- BASSIL, guide flottant du site ---------- */
+.bassil-guide-fab {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 200;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #7b2fbe;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: rgba(20, 10, 30, 0.8);
+  box-shadow: 0 0 20px rgba(90, 60, 200, 0.6);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bassil-guide-fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 30px rgba(90, 60, 200, 0.85);
+}
+
+.bassil-guide-fab img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bassil-guide-panel {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 6rem;
+  z-index: 200;
+  width: min(340px, calc(100vw - 3rem));
+  height: min(440px, calc(100vh - 9rem));
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 8, 25, 0.9);
+  border: 1px solid rgba(90, 60, 200, 0.4);
+  border-radius: 20px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 10px 50px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.bassil-guide-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(90, 60, 200, 0.3);
+  color: var(--white);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+}
+
+.bassil-guide-header img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #7b2fbe;
+}
+
+.bassil-guide-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+}
+
+.bassil-guide-close:hover {
+  color: var(--white);
+}
+
+.bassil-guide-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.bassil-guide-message {
+  max-width: 85%;
+  padding: 0.55rem 0.9rem;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.bassil-guide-message.assistant {
+  align-self: flex-start;
+  background: rgba(90, 60, 200, 0.18);
+  color: var(--white);
+}
+
+.bassil-guide-message.user {
+  align-self: flex-end;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+}
+
+.bassil-guide-typing {
+  opacity: 0.5;
+  font-style: italic;
+}
+
+.bassil-guide-input {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid rgba(90, 60, 200, 0.3);
+}
+
+.bassil-guide-input input {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(90, 60, 200, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--white);
+  font-family: var(--font-serif);
+  outline: none;
+  font-size: 0.85rem;
+}
+
+.bassil-guide-input button {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #5a3cc8, #7b2fbe);
+  color: var(--white);
+  cursor: pointer;
+}
+
+.bassil-guide-input button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .bassil-guide-fab {
+    right: 1rem;
+    bottom: 1rem;
+    width: 48px;
+    height: 48px;
+  }
+  .bassil-guide-panel {
+    right: 1rem;
+    bottom: 5rem;
+  }
+}
+
+/* ---------- Badge "BIENTÔT" réutilisable (dashboard : Emails, Commentaires...) ---------- */
+.coming-soon-badge {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  color: var(--white);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  box-shadow: 0 0 16px var(--purple-glow);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.coming-soon-badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px rgba(155, 89, 182, 0.7);
+}
+
+.coming-soon-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 8, 0.7);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 1.5rem;
+}
+
+.coming-soon-card {
+  position: relative;
+  max-width: 380px;
+  width: 100%;
+  background: rgba(20, 10, 30, 0.85);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 2rem 1.75rem;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 0 50px rgba(123, 47, 190, 0.4);
+  text-align: center;
+}
+
+.coming-soon-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.coming-soon-close:hover {
+  color: var(--white);
+}
+
+.coming-soon-text {
+  color: var(--white);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  margin: 0.5rem 0 1.25rem;
+}
+
+.coming-soon-thanks {
+  color: var(--purple-light);
+  font-style: italic;
+}
+
+.coming-soon-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.coming-soon-form input {
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(123, 47, 190, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--white);
+  font-family: var(--font-serif);
+  outline: none;
+}
+
+.coming-soon-submit {
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  color: var(--white);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 0 20px var(--purple-glow);
+  transition: transform 0.2s ease;
+}
+
+.coming-soon-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.coming-soon-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- LUNA VISION ---------- */
+.vision-hero {
+  gap: 0.75rem;
+}
+
+.vision-badge {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+}
+
+.vision-features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+
+.vision-feature-card {
+  padding: 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vision-feature-icon {
+  font-size: 2rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .dashboard-main {
+    padding: 1.25rem 1.25rem 6rem;
+  }
+
+  .luna-widget {
+    width: calc(100% - 2rem);
+    left: 1rem;
+    right: 1rem;
+  }
+
+  .security-badge {
+    left: 50%;
+    bottom: auto;
+    top: 0.5rem;
+    transform: translateX(-50%);
+  }
+
+  .navbar-burger {
+    display: flex;
+  }
+
+  .navbar-links {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 1rem;
+    border-radius: 20px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    display: none;
+  }
+
+  .navbar-links.open {
+    display: flex;
+  }
+
+  .navbar-links a {
+    padding: 0.6rem 0.5rem;
+  }
+
+  .navbar-auth {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .navbar-btn-inscription {
+    text-align: center;
+  }
+}
+
+/* ---------- Petits écrans (téléphones ~375px) ---------- */
+@media (max-width: 480px) {
+  .navbar {
+    margin: 0.75rem;
+    padding: 0.6rem 1rem;
+    flex-wrap: wrap;
+  }
+
+  .navbar-side-actions {
+    margin-right: 0.5rem;
+    gap: 0.5rem;
+  }
+
+  .ssl-badge span {
+    display: none;
+  }
+
+  .ssl-badge {
+    padding: 0.3rem 0.5rem;
+  }
+
+  .auth-page {
+    padding: 1.25rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem;
+  }
+
+  .security-badge {
+    max-width: calc(100% - 2rem);
+    padding: 0.4rem 0.75rem;
+  }
+
+  .security-badge-name {
+    font-size: 0.6rem;
+  }
+
+  .security-badge-status {
+    font-size: 0.65rem;
+  }
+
+  .luna-mic-wrap {
+    width: 150px;
+    height: 150px;
+  }
+
+  .luna-mic-big {
+    width: 120px;
+    height: 120px;
+    font-size: 2.2rem;
+  }
+
+  .luna-page-content {
+    padding: 0.75rem 1rem 1.5rem;
+  }
+
+  .onboarding-modal {
+    padding: 1.5rem;
+  }
+
+  .whatsapp-button {
+    left: 1rem;
+    bottom: 1rem;
+    width: 46px;
+    height: 46px;
+    font-size: 1.3rem;
+  }
+
+  .pricing-price {
+    font-size: 1.6rem;
+  }
+}

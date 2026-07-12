@@ -1,0 +1,157 @@
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
+import GlassCard from '../components/ui/GlassCard'
+import MagneticButton from '../components/ui/MagneticButton'
+import LegalFooter from '../components/layout/LegalFooter'
+// WhatsApp désactivé pour l'instant (contact par email uniquement) — décommenter cet import et
+// le <WhatsAppButton /> plus bas pour réactiver.
+// import WhatsAppButton from '../components/ui/WhatsAppButton'
+import SSLBadge from '../components/ui/SSLBadge'
+import { useAuthStore } from '../store/authStore'
+import { useLunaVoice } from '../hooks/useLunaVoice'
+import { useLanguage } from '../i18n/LanguageContext'
+import { validateEmail } from '../utils/validation'
+
+function useCountdown(targetIso) {
+  const [remaining, setRemaining] = useState(0)
+
+  useEffect(() => {
+    if (!targetIso) {
+      setRemaining(0)
+      return
+    }
+    const target = new Date(targetIso).getTime()
+    const tick = () => setRemaining(Math.max(0, Math.round((target - Date.now()) / 1000)))
+    tick()
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+  }, [targetIso])
+
+  return remaining
+}
+
+export default function Login() {
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const signIn = useAuthStore((s) => s.signIn)
+  const error = useAuthStore((s) => s.error)
+  const lockUntil = useAuthStore((s) => s.lockUntil)
+  const attemptsRemaining = useAuthStore((s) => s.attemptsRemaining)
+  const { speak } = useLunaVoice()
+  const { t } = useLanguage()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [loading, setLoading] = useState(false)
+  const sessionExpired = searchParams.get('expired') === '1'
+
+  const secondsLeft = useCountdown(lockUntil && lockUntil > new Date().toISOString() ? lockUntil : null)
+  const isLocked = Boolean(lockUntil) && secondsLeft > 0
+
+  useEffect(() => {
+    if (sessionExpired) speak('Ta session a expiré, reconnecte-toi.')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionExpired])
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (isLocked) return
+
+    const emailError = validateEmail(email)
+    const passwordError = password ? null : 'Mot de passe requis.'
+    if (emailError || passwordError) {
+      setFieldErrors({ email: emailError, password: passwordError })
+      return
+    }
+    setFieldErrors({})
+
+    setLoading(true)
+    const { error: signInError } = await signIn({ email, password })
+    setLoading(false)
+    if (!signInError) navigate('/luna')
+  }
+
+  return (
+    <div className="auth-page">
+      <img src="/luna.png" alt="LUNA" className="auth-mini-luna" />
+      <GlassCard className="auth-card">
+        <h2 className="text-3d">Connexion</h2>
+        {sessionExpired && (
+          <p className="security-alert warning">🌙 Ta session a expiré, reconnecte-toi.</p>
+        )}
+        <form onSubmit={handleSubmit} noValidate>
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
+            {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
+          </label>
+          <label>
+            Mot de passe
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+            {fieldErrors.password && <span className="field-error">{fieldErrors.password}</span>}
+          </label>
+
+          {isLocked ? (
+            <p className="security-alert">
+              🛡️ BASSIL a bloqué ce compte après 3 tentatives échouées. Réessayez dans{' '}
+              <strong>
+                {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
+              </strong>
+              .
+            </p>
+          ) : (
+            <>
+              {error && <p className="auth-error">{error}</p>}
+              {attemptsRemaining !== null && attemptsRemaining > 0 && (
+                <p className="security-alert warning">
+                  🛡️ BASSIL : {attemptsRemaining} tentative{attemptsRemaining > 1 ? 's' : ''} restante
+                  {attemptsRemaining > 1 ? 's' : ''} avant blocage temporaire du compte.
+                </p>
+              )}
+            </>
+          )}
+
+          <MagneticButton type="submit" className="btn-primary" disabled={loading || isLocked}>
+            {loading ? 'Connexion…' : isLocked ? 'COMPTE BLOQUÉ' : 'SE CONNECTER'}
+          </MagneticButton>
+        </form>
+        <p className="auth-switch">
+          Pas encore de compte ? <Link to="/inscription">Inscription</Link>
+        </p>
+        <p className="auth-switch">
+          <Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
+        </p>
+        <SSLBadge />
+        <div className="bassil-mini-badge">
+          <img
+            src="/bassil.png"
+            alt="BASSIL"
+            onError={(e) => {
+              const span = document.createElement('span')
+              span.textContent = '🛡️'
+              span.style.cssText =
+                'width:32px;height:32px;border-radius:50%;background:rgba(123,47,190,0.3);border:2px solid #7B2FBE;display:flex;align-items:center;justify-content:center;font-size:15px;'
+              e.currentTarget.replaceWith(span)
+            }}
+          />
+          <span>{t('bassil_secure_badge')}</span>
+        </div>
+      </GlassCard>
+
+      <LegalFooter />
+      {/* <WhatsAppButton /> */}
+    </div>
+  )
+}

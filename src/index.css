@@ -1,0 +1,80 @@
+:root {
+  --black: #05061a;
+  --black-soft: #0a0d24;
+  --white: #f2f2fa;
+  --silver: #c9ccdb;
+  --purple: #7b2fbe;
+  --purple-light: #9b59b6;
+  --purple-glow: rgba(155, 89, 182, 0.45);
+  --glass-bg: rgba(14, 16, 36, 0.45);
+  --glass-border: rgba(155, 89, 182, 0.25);
+
+  --font-serif: Georgia, 'Times New Roman', serif;
+
+  color-scheme: dark;
+  color: var(--white);
+  background: var(--black);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-serif);
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100svh;
+  width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: var(--font-serif);
+}
+
+::selection {
+  background: var(--purple);
+  color: var(--white);
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.text-3d {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--white);
+  text-shadow:
+    0 1px 0 var(--purple-light),
+    0 2px 0 var(--purple),
+    0 3px 0 rgba(123, 47, 190, 0.8),
+    0 8px 24px rgba(123, 47, 190, 0.6),
+    0 0 40px var(--purple-glow);
+}
+
+.glow-purple {
+  box-shadow: 0 0 24px var(--purple-glow), 0 0 60px rgba(123, 47, 190, 0.25);
+}

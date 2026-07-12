@@ -1,0 +1,14 @@
+{
+  "name": "ASSISTFLOW AI — LUNA",
+  "short_name": "LUNA",
+  "description": "LUNA, votre assistante intelligente ASSISTFLOW AI.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#05061a",
+  "theme_color": "#7b2fbe",
+  "lang": "fr",
+  "icons": [
+    { "src": "/logo.webp", "sizes": "any", "type": "image/webp", "purpose": "any" },
+    { "src": "/luna.png", "sizes": "any", "type": "image/png", "purpose": "maskable" }
+  ]
+}

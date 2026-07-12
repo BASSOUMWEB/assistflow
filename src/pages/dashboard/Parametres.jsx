@@ -1,0 +1,407 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import GlassCard from '../../components/ui/GlassCard'
+import MagneticButton from '../../components/ui/MagneticButton'
+import UsageWidget from '../../components/ui/UsageWidget'
+import BassilReport from '../../components/ui/BassilReport'
+import { supabase } from '../../lib/supabase'
+import { useAuthStore } from '../../store/authStore'
+import { useLanguage } from '../../i18n/LanguageContext'
+import { validateEmail, validatePassword } from '../../utils/validation'
+
+const DATA_TABLES = [
+  'profiles',
+  'notes',
+  'luna_tasks',
+  'appointments',
+  'luna_opportunities',
+  'luna_memory',
+  'luna_conversations',
+  'luna_preferences',
+  'luna_contacts',
+  'luna_reminders',
+  'bassil_memories',
+  'bassil_conversations',
+]
+
+export default function Parametres() {
+  const navigate = useNavigate()
+  const session = useAuthStore((s) => s.session)
+  const profile = useAuthStore((s) => s.profile)
+  const signOut = useAuthStore((s) => s.signOut)
+  const fetchProfile = useAuthStore((s) => s.fetchProfile)
+  const { lang, setLang } = useLanguage()
+
+  const [firstName, setFirstName] = useState(profile?.first_name ?? '')
+  const [email, setEmail] = useState(session?.user?.email ?? '')
+  const [mode, setMode] = useState(profile?.mode ?? 'amie')
+  const [newPassword, setNewPassword] = useState('')
+  const [profileStatus, setProfileStatus] = useState(null)
+  const [profileError, setProfileError] = useState(null)
+  const [avatarUploading, setAvatarUploading] = useState(false)
+
+  const [voices, setVoices] = useState([])
+  const [selectedVoice, setSelectedVoice] = useState(localStorage.getItem('assistflow_voice_name') ?? '')
+  const [exporting, setExporting] = useState(false)
+  const [deleteConfirm, setDeleteConfirm] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(null)
+
+  const [memoryEnabled, setMemoryEnabled] = useState(true)
+  const [clearAllConfirm, setClearAllConfirm] = useState(false)
+
+  const [bassilMemories, setBassilMemories] = useState([])
+  const [bassilClearAllConfirm, setBassilClearAllConfirm] = useState(false)
+
+  useEffect(() => {
+    if (!session?.user?.id) return
+    supabase
+      .from('user_settings')
+      .select('memory_enabled')
+      .eq('user_id', session.user.id)
+      .maybeSingle()
+      .then(({ data }) => setMemoryEnabled(data?.memory_enabled ?? true))
+  }, [session?.user?.id])
+
+  // Ouvert depuis le menu avatar (ex. /dashboard/parametres#mon-utilisation) : on scrolle
+  // jusqu'à la bonne section plutôt que de laisser l'utilisateur en haut de la page.
+  useEffect(() => {
+    if (!window.location.hash) return
+    const el = document.getElementById(window.location.hash.slice(1))
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
+
+  const handleMemoryToggle = async () => {
+    const next = !memoryEnabled
+    setMemoryEnabled(next)
+    await supabase
+      .from('user_settings')
+      .upsert({ user_id: session.user.id, memory_enabled: next }, { onConflict: 'user_id' })
+  }
+
+  const handleClearAllMemories = async () => {
+    setClearAllConfirm(false)
+    await supabase.from('luna_memory').delete().eq('user_id', session.user.id)
+  }
+
+  const loadBassilMemories = () => {
+    supabase
+      .from('bassil_memories')
+      .select('id, category, memory, created_at')
+      .order('created_at', { ascending: false })
+      .then(({ data }) => setBassilMemories(data ?? []))
+  }
+
+  useEffect(() => {
+    loadBassilMemories()
+  }, [])
+
+  const handleDeleteBassilMemory = async (id) => {
+    setBassilMemories((prev) => prev.filter((m) => m.id !== id))
+    await supabase.from('bassil_memories').delete().eq('id', id)
+  }
+
+  const handleClearAllBassilMemories = async () => {
+    setBassilClearAllConfirm(false)
+    setBassilMemories([])
+    await supabase.from('bassil_memories').delete().eq('user_id', session.user.id)
+  }
+
+  useEffect(() => {
+    if (!window.speechSynthesis) return
+    const loadVoices = () =>
+      setVoices(window.speechSynthesis.getVoices().filter((v) => v.lang?.startsWith('fr') || v.lang?.startsWith('en')))
+    loadVoices()
+    window.speechSynthesis.addEventListener('voiceschanged', loadVoices)
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', loadVoices)
+  }, [])
+
+  const handleVoiceChange = (name) => {
+    setSelectedVoice(name)
+    localStorage.setItem('assistflow_voice_name', name)
+  }
+
+  const handleAvatarChange = async (event) => {
+    const file = event.target.files?.[0]
+    if (!file || !session?.user?.id) return
+    setAvatarUploading(true)
+    const path = `${session.user.id}/avatar.${file.name.split('.').pop()}`
+    const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true })
+    if (!error) {
+      const { data } = supabase.storage.from('avatars').getPublicUrl(path)
+      await supabase.from('profiles').update({ avatar_url: data.publicUrl }).eq('id', session.user.id)
+      await fetchProfile()
+    }
+    setAvatarUploading(false)
+  }
+
+  const handleProfileSubmit = async (event) => {
+    event.preventDefault()
+    setProfileError(null)
+    setProfileStatus(null)
+
+    if (!firstName.trim()) {
+      setProfileError('Prénom requis.')
+      return
+    }
+    const emailError = validateEmail(email)
+    if (emailError) {
+      setProfileError(emailError)
+      return
+    }
+    if (newPassword && validatePassword(newPassword)) {
+      setProfileError(validatePassword(newPassword))
+      return
+    }
+
+    await supabase.from('profiles').update({ first_name: firstName, mode }).eq('id', session.user.id)
+    await fetchProfile()
+
+    if (email !== session.user.email) {
+      await supabase.auth.updateUser({ email })
+      setProfileStatus("Profil mis à jour. Vérifiez votre nouvel email pour confirmer le changement d'adresse.")
+    } else {
+      setProfileStatus('Profil mis à jour.')
+    }
+
+    if (newPassword) {
+      await supabase.auth.updateUser({ password: newPassword })
+      setNewPassword('')
+      setProfileStatus((prev) => `${prev ?? 'Profil mis à jour.'} Mot de passe modifié.`)
+    }
+  }
+
+  const handleExport = async () => {
+    setExporting(true)
+    const userId = session.user.id
+    const results = {}
+    for (const table of DATA_TABLES) {
+      const { data } = await supabase.from(table).select('*').eq(table === 'profiles' ? 'id' : 'user_id', userId)
+      results[table] = data ?? []
+    }
+    const blob = new Blob([JSON.stringify(results, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'assistflow-mes-donnees.json'
+    a.click()
+    URL.revokeObjectURL(url)
+    setExporting(false)
+  }
+
+  const handleDelete = async () => {
+    setDeleting(true)
+    setDeleteError(null)
+    const { error } = await supabase.functions.invoke('delete-account', { body: {} })
+    if (error) {
+      setDeleteError('La suppression a échoué. Réessayez ou contactez le support.')
+      setDeleting(false)
+      return
+    }
+    await signOut()
+    navigate('/')
+  }
+
+  return (
+    <GlassCard className="dashboard-panel">
+      <h2>Paramètres</h2>
+
+      <section className="settings-section">
+        <h3>Mon profil</h3>
+        <div className="profile-avatar-row">
+          <img src={profile?.avatar_url || '/luna.png'} alt="Photo de profil" className="profile-avatar" />
+          <label className="profile-avatar-upload">
+            {avatarUploading ? 'Envoi…' : 'Changer la photo'}
+            <input type="file" accept="image/*" onChange={handleAvatarChange} hidden />
+          </label>
+        </div>
+        <form className="contact-form" onSubmit={handleProfileSubmit}>
+          <label>
+            Prénom
+            <input value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+          </label>
+          <label>
+            Email
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <label>
+            Nouveau mot de passe (optionnel)
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Laisser vide pour ne pas changer"
+            />
+          </label>
+          <div className="mode-choice">
+            <button type="button" className={mode === 'amie' ? 'active' : ''} onClick={() => setMode('amie')}>
+              Amie personnelle
+            </button>
+            <button
+              type="button"
+              className={mode === 'business' ? 'active' : ''}
+              onClick={() => setMode('business')}
+            >
+              Assistant business
+            </button>
+          </div>
+          {profileError && <p className="field-error">{profileError}</p>}
+          {profileStatus && <p className="security-alert warning">{profileStatus}</p>}
+          <MagneticButton type="submit" className="btn-primary">
+            ENREGISTRER
+          </MagneticButton>
+        </form>
+      </section>
+
+      <section className="settings-section" id="mon-utilisation">
+        <h3>Mon utilisation</h3>
+        <UsageWidget />
+      </section>
+
+      <section className="settings-section" id="rapports-bassil">
+        <h3>Rapports de BASSIL</h3>
+        <BassilReport />
+      </section>
+
+      <section className="settings-section">
+        <h3>Langue</h3>
+        <select value={lang} onChange={(e) => setLang(e.target.value)}>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+      </section>
+
+      <section className="settings-section">
+        <h3>Voix de LUNA</h3>
+        <select value={selectedVoice} onChange={(e) => handleVoiceChange(e.target.value)}>
+          <option value="">Automatique</option>
+          {voices.map((v) => (
+            <option key={v.name} value={v.name}>
+              {v.name} ({v.lang})
+            </option>
+          ))}
+        </select>
+      </section>
+
+      <section className="settings-section">
+        <h3>Mémoire de LUNA</h3>
+        <label className="memory-toggle-row">
+          <span className={`toggle-switch ${memoryEnabled ? 'on' : ''}`} onClick={handleMemoryToggle}>
+            <span className="toggle-knob" />
+          </span>
+          <span>{memoryEnabled ? 'Mémoire activée' : 'Mémoire désactivée'}</span>
+        </label>
+        <p className="dashboard-note">
+          {memoryEnabled
+            ? 'LUNA enregistre et utilise ses souvenirs sur vous pendant vos conversations.'
+            : "LUNA ne lit ni n'écrit aucun souvenir pendant vos conversations."}
+        </p>
+
+        {/* Volontairement AUCUN détail des souvenirs stockés ici (ni catégorie ni contenu) —
+            uniquement le toggle ci-dessus et l'effacement total ci-dessous. */}
+        {!clearAllConfirm && (
+          <button type="button" className="danger-button" onClick={() => setClearAllConfirm(true)}>
+            Effacer toute la mémoire de LUNA
+          </button>
+        )}
+        {clearAllConfirm && (
+          <div className="danger-confirm">
+            <p>Effacer tous vos souvenirs ? Cette action est irréversible.</p>
+            <div className="danger-confirm-actions">
+              <MagneticButton className="btn-primary" onClick={handleClearAllMemories}>
+                OUI, TOUT EFFACER
+              </MagneticButton>
+              <button type="button" onClick={() => setClearAllConfirm(false)}>
+                Annuler
+              </button>
+            </div>
+          </div>
+        )}
+
+        <h4 className="settings-subtitle">Ce que BASSIL sait de vous</h4>
+        <p className="dashboard-note">
+          Mémoire séparée de celle de LUNA — uniquement les problèmes signalés, questions sur le site et
+          préférences d'aide, jamais votre vie personnelle.
+        </p>
+        {bassilMemories.length === 0 ? (
+          <p className="dashboard-note">Aucun souvenir enregistré pour le moment.</p>
+        ) : (
+          <div className="memory-list">
+            {bassilMemories.map((memory) => (
+              <div key={memory.id} className="memory-card">
+                <span className="memory-category">{memory.category}</span>
+                <span className="memory-content">{memory.memory}</span>
+                <button
+                  type="button"
+                  className="memory-delete"
+                  onClick={() => handleDeleteBassilMemory(memory.id)}
+                  aria-label="Supprimer ce souvenir"
+                  title="Supprimer ce souvenir"
+                >
+                  🗑️
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {bassilMemories.length > 0 && !bassilClearAllConfirm && (
+          <button type="button" className="danger-button" onClick={() => setBassilClearAllConfirm(true)}>
+            Tout effacer
+          </button>
+        )}
+        {bassilClearAllConfirm && (
+          <div className="danger-confirm">
+            <p>Effacer tous les souvenirs de BASSIL ? Cette action est irréversible.</p>
+            <div className="danger-confirm-actions">
+              <MagneticButton className="btn-primary" onClick={handleClearAllBassilMemories}>
+                OUI, TOUT EFFACER
+              </MagneticButton>
+              <button type="button" onClick={() => setBassilClearAllConfirm(false)}>
+                Annuler
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="settings-section">
+        <h3>Mes données (RGPD)</h3>
+        <p className="dashboard-note">Téléchargez une copie complète de toutes vos données ASSISTFLOW AI.</p>
+        <button
+          type="button"
+          className="connect-button"
+          style={{ cursor: 'pointer' }}
+          onClick={handleExport}
+          disabled={exporting}
+        >
+          {exporting ? 'Préparation…' : 'Exporter mes données'}
+        </button>
+      </section>
+
+      <section className="settings-section">
+        <h3>Supprimer mon compte</h3>
+        <p className="dashboard-note">
+          Cette action est irréversible : votre compte et toutes vos données seront définitivement supprimés.
+        </p>
+        {!deleteConfirm ? (
+          <button type="button" className="danger-button" onClick={() => setDeleteConfirm(true)}>
+            Supprimer mon compte
+          </button>
+        ) : (
+          <div className="danger-confirm">
+            <p>Êtes-vous certain ? Cette action ne peut pas être annulée.</p>
+            {deleteError && <p className="auth-error">{deleteError}</p>}
+            <div className="danger-confirm-actions">
+              <MagneticButton className="btn-primary" onClick={handleDelete} disabled={deleting}>
+                {deleting ? 'Suppression…' : 'OUI, SUPPRIMER'}
+              </MagneticButton>
+              <button type="button" onClick={() => setDeleteConfirm(false)} disabled={deleting}>
+                Annuler
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+    </GlassCard>
+  )
+}

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-Command npx -ErrorAction SilentlyContinue)",
+      "PowerShell(npx --yes playwright --version 2>&1)",
+      "PowerShell($env:NODE_OPTIONS = \"--use-system-ca\"; npm run lint)",
+      "PowerShell($env:NODE_OPTIONS = \"--use-system-ca\"; npm install -D playwright)"
+    ]
+  }
+}
