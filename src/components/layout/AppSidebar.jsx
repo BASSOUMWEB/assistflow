@@ -23,6 +23,7 @@ export default function AppSidebar() {
   const location = useLocation()
   const { lang, t } = useLanguage()
   const profile = useAuthStore((s) => s.profile)
+  const session = useAuthStore((s) => s.session)
   const signOut = useAuthStore((s) => s.signOut)
 
   const [open, setOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth > 768)
@@ -137,12 +138,18 @@ export default function AppSidebar() {
     event.preventDefault()
     setProjectError(null)
     if (!projectName.trim()) return
-    if (!profile?.id) {
-      setProjectError(lang === 'en' ? 'Profile not loaded yet, try again.' : 'Profil pas encore chargé, réessayez.')
+    // La création d'un projet ne dépend que de la session (auth.uid(), utilisé par la policy
+    // RLS de luna_projects), jamais de la ligne `profiles` — celle-ci peut mettre du temps à
+    // charger ou même ne jamais exister pour certains comptes, sans rapport avec le droit de
+    // créer un projet. C'était la cause exacte de "Profil pas encore chargé, réessayez".
+    if (!session?.user?.id) {
+      setProjectError(lang === 'en' ? 'Not signed in, try again.' : 'Non connecté, réessayez.')
       return
     }
     setCreatingProject(true)
-    const { error } = await supabase.from('luna_projects').insert({ user_id: profile.id, name: projectName.trim() })
+    const { error } = await supabase
+      .from('luna_projects')
+      .insert({ user_id: session.user.id, name: projectName.trim() })
     setCreatingProject(false)
     if (error) {
       console.error('[AppSidebar] création projet échouée :', error)

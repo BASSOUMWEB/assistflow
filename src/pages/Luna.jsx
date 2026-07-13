@@ -96,6 +96,7 @@ export default function Luna() {
   const [liveTranscript, setLiveTranscript] = useState('')
   const [projects, setProjects] = useState([])
   const [projectId, setProjectId] = useState(searchParams.get('project') ?? '')
+  const [projectChats, setProjectChats] = useState([])
   // Toujours OFF au chargement, même si l'utilisateur l'avait activé avant — plus sûr pour la
   // stabilité (aucune reprise automatique surprise d'une session précédente).
   const [handsFreeMode, setHandsFreeMode] = useState(false)
@@ -355,6 +356,27 @@ export default function Luna() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, chatId, projects])
 
+  // Vue "projet" : liste des conversations déjà liées à ce projet (luna_chats.project_id),
+  // pour les retrouver au lieu de repartir de zéro à chaque ouverture.
+  useEffect(() => {
+    if (!projectId) {
+      setProjectChats([])
+      return
+    }
+    let active = true
+    supabase
+      .from('luna_chats')
+      .select('id, title, created_at')
+      .eq('project_id', projectId)
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        if (active) setProjectChats(data ?? [])
+      })
+    return () => {
+      active = false
+    }
+  }, [projectId])
+
   useEffect(() => {
     let active = true
     supabase.rpc('get_usage_today').then(({ data }) => {
@@ -413,12 +435,12 @@ export default function Luna() {
       try {
         const { data: newChat } = await supabase
           .from('luna_chats')
-          .insert({ user_id: session.user.id, title: autoTitle(content) })
+          .insert({ user_id: session.user.id, title: autoTitle(content), project_id: projectId || null })
           .select('id, title, created_at')
           .single()
         if (newChat) {
           activeChatId = newChat.id
-          setSearchParams({ chat: newChat.id }, { replace: true })
+          setSearchParams(projectId ? { project: projectId, chat: newChat.id } : { chat: newChat.id }, { replace: true })
           // Prévient le menu latéral partagé qu'une nouvelle conversation vient d'apparaître,
           // pour qu'il rafraîchisse son historique sans état partagé ni store dédié.
           window.dispatchEvent(new Event('luna-chats-updated'))
@@ -665,6 +687,23 @@ export default function Luna() {
               </option>
             ))}
           </select>
+        )}
+        {projectId && !chatId && projectChats.length > 0 && (
+          <div className="luna-project-chats">
+            <p className="luna-project-chats-title">
+              {lang === 'en' ? 'Conversations in this project' : 'Conversations de ce projet'}
+            </p>
+            {projectChats.map((chat) => (
+              <button
+                key={chat.id}
+                type="button"
+                className="luna-project-chats-item"
+                onClick={() => setSearchParams({ project: projectId, chat: chat.id }, { replace: true })}
+              >
+                {chat.title}
+              </button>
+            ))}
+          </div>
         )}
         {!isHome && (
           <div className="luna-page-messages">
