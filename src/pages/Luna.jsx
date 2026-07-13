@@ -117,8 +117,15 @@ export default function Luna() {
     const handleClickOutside = (event) => {
       if (attachMenuRef.current && !attachMenuRef.current.contains(event.target)) setAttachMenuOpen(false)
     }
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') setAttachMenuOpen(false)
+    }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
   }, [attachMenuOpen])
 
   const ATTACHMENT_ERROR_MESSAGES = {
@@ -808,40 +815,57 @@ export default function Luna() {
               <div className="luna-attach-menu">
                 <button
                   type="button"
-                  onClick={() => {
-                    setAttachMenuOpen(false)
-                    if (fileInputRef.current) fileInputRef.current.accept = 'image/jpeg,image/png,image/webp,application/pdf'
-                    fileInputRef.current?.click()
-                  }}
-                >
-                  📎 {lang === 'en' ? 'Add photos and files' : 'Ajouter des photos et fichiers'}
-                </button>
-                {supportsScreenCapture && (
-                  <button type="button" onClick={handleScreenCapture}>
-                    📷 {lang === 'en' ? 'Take a screenshot' : "Faire une capture d'écran"}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="luna-attach-menu-mobile-only"
+                  className="luna-attach-menu-item"
                   onClick={() => {
                     setAttachMenuOpen(false)
                     cameraInputRef.current?.click()
                   }}
                 >
-                  📸 {lang === 'en' ? 'Take a photo' : 'Prendre une photo'}
+                  <span className="luna-attach-menu-icon">📷</span>
+                  <span>{lang === 'en' ? 'Take a photo' : 'Prendre une photo'}</span>
                 </button>
+                <button
+                  type="button"
+                  className="luna-attach-menu-item"
+                  onClick={() => {
+                    setAttachMenuOpen(false)
+                    if (fileInputRef.current) fileInputRef.current.accept = 'image/jpeg,image/png,image/webp'
+                    fileInputRef.current?.click()
+                  }}
+                >
+                  <span className="luna-attach-menu-icon">🖼️</span>
+                  <span>{lang === 'en' ? 'Add photos' : 'Ajouter des photos'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="luna-attach-menu-item"
+                  onClick={() => {
+                    setAttachMenuOpen(false)
+                    if (fileInputRef.current) fileInputRef.current.accept = 'application/pdf'
+                    fileInputRef.current?.click()
+                  }}
+                >
+                  <span className="luna-attach-menu-icon">📄</span>
+                  <span>{lang === 'en' ? 'Add files' : 'Ajouter des fichiers'}</span>
+                </button>
+                {supportsScreenCapture && (
+                  <button type="button" className="luna-attach-menu-item" onClick={handleScreenCapture}>
+                    <span className="luna-attach-menu-icon">🖥️</span>
+                    <span>{lang === 'en' ? 'Take a screenshot' : "Faire une capture d'écran"}</span>
+                  </button>
+                )}
               </div>
             )}
             <button
               type="button"
-              className="luna-attach-button"
+              className={`luna-attach-button${attachMenuOpen ? ' open' : ''}`}
               onClick={() => setAttachMenuOpen((v) => !v)}
               disabled={sending}
-              aria-label={lang === 'en' ? 'Attach a file' : 'Joindre un fichier'}
-              title={lang === 'en' ? 'Attach an image or PDF (max 5 MB)' : 'Joindre une image ou un PDF (5 Mo max)'}
+              aria-label={lang === 'en' ? 'Add' : 'Ajouter'}
+              aria-expanded={attachMenuOpen}
+              title={lang === 'en' ? 'Add a photo, file or screenshot' : 'Ajouter une photo, un fichier ou une capture'}
             >
-              📎
+              +
             </button>
           </div>
           <input

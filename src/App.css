@@ -2830,65 +2830,100 @@
   flex-shrink: 0;
 }
 
+/* Bouton rond "+" (remplace l'ancien trombone) : tourne à 45° à l'ouverture du menu, façon
+   ChatGPT — le "+" devient visuellement une croix de fermeture, sans changer de glyphe. */
 .luna-attach-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   background: rgba(255, 255, 255, 0.06) !important;
   border: 1px solid rgba(123, 47, 190, 0.4) !important;
-  font-size: 1.1rem !important;
+  color: var(--white);
+  font-size: 1.4rem !important;
+  font-weight: 400;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease;
 }
 
 .luna-attach-button:hover:not(:disabled) {
   background: rgba(123, 47, 190, 0.2) !important;
+  border-color: var(--purple-light) !important;
+}
+
+.luna-attach-button.open {
+  transform: rotate(45deg);
+  background: rgba(123, 47, 190, 0.25) !important;
+  border-color: var(--purple-light) !important;
+}
+
+@keyframes luna-attach-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .luna-attach-menu {
   /* Aligné sur le bord gauche du bouton (comme ChatGPT), jamais centré ni collé au bord de
      l'écran : position:absolute par rapport à .luna-attach-wrap (position:relative), bottom:100%
-     pour s'ouvrir juste au-dessus. width:max-content + max-width : épouse le texte des options
-     au lieu d'un cadre large fixe, tout en ne débordant jamais l'écran (calc(100vw - 2rem) en
-     filet de sécurité, utile si le bouton est proche du bord gauche sur mobile). */
+     pour s'ouvrir juste au-dessus. min-width:260px + white-space:nowrap sur les items :
+     aucun texte ne passe jamais à la ligne. max-width en filet de sécurité pur les très petits
+     écrans (<292px), où min-width prime néanmoins sur max-width par nature du CSS. */
   position: absolute;
-  bottom: calc(100% + 0.5rem);
+  bottom: calc(100% + 0.6rem);
   left: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  width: max-content;
-  max-width: min(240px, calc(100vw - 2rem));
-  padding: 0.35rem;
-  background: rgba(14, 10, 26, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  backdrop-filter: blur(16px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  gap: 0.2rem;
+  min-width: 260px;
+  max-width: calc(100vw - 2rem);
+  padding: 0.4rem;
+  background: linear-gradient(160deg, rgba(20, 10, 35, 0.98), rgba(10, 8, 24, 0.98));
+  border: 1px solid rgba(155, 89, 182, 0.25);
+  border-radius: 16px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(123, 47, 190, 0.08);
   z-index: 60;
+  transform-origin: bottom left;
+  animation: luna-attach-menu-in 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.luna-attach-menu button {
+.luna-attach-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
   background: none;
   border: none;
   color: var(--white);
   text-align: left;
-  padding: 0.55rem 0.6rem;
-  border-radius: 8px;
-  font-size: 0.8rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
   font-family: var(--font-serif);
   cursor: pointer;
-  /* Pas de nowrap : la largeur du menu épouse le texte (max 200px), les libellés les plus
-     longs passent proprement sur 2 lignes plutôt que de forcer un cadre plus large. */
-  white-space: normal;
-  line-height: 1.3;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.15s ease;
 }
 
-.luna-attach-menu button:hover {
-  background: rgba(155, 89, 182, 0.18);
+.luna-attach-menu-item:hover {
+  background: rgba(123, 47, 190, 0.28);
+  transform: translateX(2px);
 }
 
-/* "Prendre une photo" (capture="environment") n'a de sens que sur mobile/tablette — masqué au
-   clavier+souris plutôt que d'afficher une option qui ouvrirait juste le même sélecteur générique. */
-@media (min-width: 769px) {
-  .luna-attach-menu-mobile-only {
-    display: none;
-  }
+.luna-attach-menu-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  width: 1.4rem;
+  text-align: center;
 }
 
 .luna-attachment-preview {
