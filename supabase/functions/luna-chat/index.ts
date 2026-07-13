@@ -255,51 +255,6 @@ async function extractAndSaveFacts(
   }
 }
 
-// Équivalent de extractAndSaveFacts, mais scopé au rôle de BASSIL : uniquement les problèmes
-// signalés, questions sur le site et préférences d'aide — jamais la vie personnelle (qui reste
-// le domaine exclusif de LUNA). Écrit dans bassil_memories, jamais dans luna_memory.
-async function extractAndSaveBassilFacts(
-  supabaseScoped: ReturnType<typeof createClient>,
-  userId: string,
-  userMessage: string,
-  assistantReply: string
-): Promise<void> {
-  try {
-    const extractionSystem =
-      "Tu extrais, à partir d'un échange avec BASSIL (l'agent de sécurité/guide du site ASSISTFLOW AI), " +
-      'UNIQUEMENT les informations utiles à SON rôle : problèmes techniques signalés (ex: souci micro, ' +
-      'connexion), questions posées sur le fonctionnement du site, préférences sur la façon d\'être aidé. ' +
-      "Ignore et n'extrais JAMAIS la vie personnelle, les sentiments ou tout ce qui concerne LUNA plutôt que " +
-      'le site lui-même. Réponds UNIQUEMENT avec un JSON valide, sans texte autour : un tableau (éventuellement ' +
-      'vide) d\'objets {"category":"support|preferences|securite","content":"..."}. Réponds [] si rien de ' +
-      'pertinent pour BASSIL n\'a été partagé.'
-    const data = await callAnthropic(
-      [
-        {
-          role: 'user',
-          content: `Message de l'utilisateur : "${userMessage}"\nRéponse de BASSIL : "${assistantReply}"`,
-        },
-      ],
-      extractionSystem,
-      null
-    )
-    const text = data.content?.find((b: { type: string }) => b.type === 'text')?.text ?? '[]'
-    const facts = JSON.parse(text.trim())
-    if (!Array.isArray(facts) || facts.length === 0) return
-
-    for (const fact of facts.slice(0, 5)) {
-      if (!fact?.content) continue
-      await supabaseScoped.from('bassil_memories').insert({
-        user_id: userId,
-        category: ['support', 'preferences', 'securite'].includes(fact.category) ? fact.category : 'support',
-        memory: String(fact.content).slice(0, 500),
-      })
-    }
-  } catch {
-    // best-effort.
-  }
-}
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -321,7 +276,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { messages: clientMessages, language: clientLanguage, projectId, persona, chatId, attachment } =
+    const { messages: clientMessages, language: clientLanguage, projectId, chatId, attachment } =
       await req.json()
     const language = clientLanguage === 'en' ? 'en' : 'fr'
     const authHeader = req.headers.get('authorization') ?? ''
@@ -330,27 +285,22 @@ Deno.serve(async (req) => {
     // anon publique (visible dans le bundle frontend par nature) pouvait appeler l'API Anthropic
     // payante sans compte ni limite d'usage. Le user_id ne vient jamais d'un champ du corps de la
     // requête, il est toujours re-dérivé du token vérifié par Supabase ci-dessous.
-    // BASSIL reste volontairement exempté : c'est le guide public du site, y compris pour des
-    // visiteurs pas encore inscrits ("comment créer un compte ?") — lui couper l'accès aux
-    // non-connectés casserait son rôle. Son code gère déjà proprement un userId absent
-    // (bassilUserId null plus bas : pas de mémoire personnalisée, mais il répond quand même).
-    if (persona !== 'bassil') {
-      if (!authHeader || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
-        return new Response(JSON.stringify({ error: 'Authentification requise.' }), {
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        })
-      }
-      const authCheckClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        global: { headers: { Authorization: authHeader } },
+    // BASSIL a maintenant sa propre Edge Function séparée (bassil-chat) et ne passe plus par ici.
+    if (!authHeader || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      return new Response(JSON.stringify({ error: 'Authentification requise.' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
-      const { data: authCheckData, error: authCheckError } = await authCheckClient.auth.getUser()
-      if (authCheckError || !authCheckData?.user) {
-        return new Response(JSON.stringify({ error: 'Authentification requise.' }), {
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        })
-      }
+    }
+    const authCheckClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { headers: { Authorization: authHeader } },
+    })
+    const { data: authCheckData, error: authCheckError } = await authCheckClient.auth.getUser()
+    if (authCheckError || !authCheckData?.user) {
+      return new Response(JSON.stringify({ error: 'Authentification requise.' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     }
 
     // Limite anti-abus : un message anormalement long coûte cher en tokens et n'a aucune raison
@@ -362,129 +312,6 @@ Deno.serve(async (req) => {
         JSON.stringify({ error: `Message trop long (maximum ${MAX_MESSAGE_LENGTH} caractères).` }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
-    }
-
-    // TRACE-2 : valeur de persona telle que reçue par le handler, au plus tôt possible
-    // (juste après le parsing du corps de la requête — c'est la première ligne où elle existe).
-    console.log('TRACE-2:', persona)
-    console.log('luna-chat — persona reçu:', JSON.stringify(persona), '— branche:', persona === 'bassil' ? 'BASSIL' : 'LUNA')
-
-    // BASSIL : guide du site avec SA PROPRE mémoire (bassil_memories/bassil_conversations),
-    // totalement étanche de celle de LUNA. Pas d'outils, pas de limite d'usage par plan.
-    // Exception voulue : BASSIL connaît le prénom via `profiles`, jamais via luna_memory.
-    if (persona === 'bassil') {
-      const bassilSupabase =
-        SUPABASE_URL && SUPABASE_ANON_KEY
-          ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { headers: { Authorization: authHeader } } })
-          : null
-
-      let bassilUserId: string | null = null
-      let bassilFirstName = ''
-      let bassilContext = ''
-
-      if (bassilSupabase) {
-        const { data: userData } = await bassilSupabase.auth.getUser()
-        bassilUserId = userData?.user?.id ?? null
-
-        if (bassilUserId) {
-          const uid = bassilUserId
-          const safe = async (query: PromiseLike<{ data: unknown }>): Promise<{ data: unknown }> => {
-            try {
-              return await query
-            } catch {
-              return { data: null }
-            }
-          }
-
-          const [profileRes, memoriesRes, historyRes] = await Promise.all([
-            safe(bassilSupabase.from('profiles').select('first_name').eq('id', uid).maybeSingle()),
-            safe(
-              bassilSupabase
-                .from('bassil_memories')
-                .select('category, memory')
-                .eq('user_id', uid)
-                .order('created_at', { ascending: false })
-                .limit(20)
-            ),
-            safe(
-              bassilSupabase
-                .from('bassil_conversations')
-                .select('role, content')
-                .eq('user_id', uid)
-                .order('created_at', { ascending: false })
-                .limit(10)
-            ),
-          ])
-
-          bassilFirstName = (profileRes.data as { first_name?: string } | null)?.first_name ?? ''
-
-          const memoryLines = ((memoriesRes.data as Array<{ category: string; memory: string }> | null) ?? []).map(
-            (m) => `- (${m.category}) ${m.memory}`
-          )
-          if (memoryLines.length) {
-            bassilContext += `\n\nCe que tu te souviens de cette personne :\n${memoryLines.join('\n')}`
-          }
-
-          const historyLines = (
-            (historyRes.data as Array<{ role: string; content: string }> | null) ?? []
-          )
-            .slice()
-            .reverse()
-            .map((m) => `${m.role === 'user' ? 'Utilisateur' : 'BASSIL'} : ${m.content}`)
-          if (historyLines.length) {
-            bassilContext += `\n\nExtrait de vos échanges précédents :\n${historyLines.join('\n')}`
-          }
-        }
-      }
-
-      const bassilSystem =
-        (language === 'en'
-          ? "You are BASSIL, security agent and guide of ASSISTFLOW AI. You are NOT Luna. You always introduce yourself as BASSIL. Your role: guide visitors on the site (how to talk to LUNA, create an account, manage their memory, find pricing) and reassure them about data security. Serious, protective tone, short sentences, caring but not exuberant. You know Hawa, the founder — if she introduces herself, greet her with respect (\"Madam Founder\" with a touch of pride). For anything outside the site, politely redirect to LUNA."
-          : "Tu es BASSIL, agent de sécurité et guide d'ASSISTFLOW AI. Tu n'es PAS Luna. Tu te présentes toujours comme BASSIL. Ton rôle : guider les visiteurs sur le site (comment parler à LUNA, créer un compte, gérer sa mémoire, trouver les tarifs) et rassurer sur la sécurité des données. Ton sérieux, protecteur, phrases courtes, bienveillant mais pas exubérant. Tu connais Hawa, la fondatrice — si elle se présente, tu la salues avec respect (\"Madame la fondatrice\" avec une pointe de fierté). Pour toute question hors du site, tu rediriges poliment vers LUNA.") +
-        (bassilFirstName ? ` Tu parles à ${bassilFirstName} et tu utilises son prénom naturellement.` : '') +
-        bassilContext +
-        "\n\nTu te souviens des problèmes et questions passés de l'utilisateur sur le site. Tu peux y faire " +
-        'référence avec professionnalisme : "La dernière fois, vous aviez eu un souci avec le micro — tout ' +
-        'fonctionne maintenant ?". Tu es fier de cette vigilance : c\'est ton métier de veiller.' +
-        "\n\nSi l'utilisateur partage quelque chose de personnel (vie privée, émotions, sujets sans rapport " +
-        "avec le site), tu ne le retiens pas dans ta mémoire — ce n'est pas ton rôle — et tu peux suggérer " +
-        "avec bienveillance d'en parler à LUNA."
-
-      // TRACE-3 : début du system prompt réellement transmis à Claude pour cet échange.
-      console.log('TRACE-3:', bassilSystem.substring(0, 60))
-
-      const bassilMessages = (clientMessages ?? []).map((m: { role: string; content: string }) => ({
-        role: m.role === 'assistant' ? 'assistant' : 'user',
-        content: m.content,
-      }))
-      const lastBassilUserMessage = bassilMessages[bassilMessages.length - 1]
-
-      const data = await callAnthropic(bassilMessages, bassilSystem, null)
-      const textBlocks = (data.content ?? []).filter((block: { type: string }) => block.type === 'text')
-      const reply = textBlocks.length
-        ? textBlocks.map((block: { text: string }) => block.text).join('')
-        : language === 'en'
-          ? "I'm here to guide you."
-          : 'Je suis là pour vous guider.'
-
-      if (bassilSupabase && bassilUserId && lastBassilUserMessage) {
-        await bassilSupabase.from('bassil_conversations').insert([
-          { user_id: bassilUserId, role: 'user', content: lastBassilUserMessage.content },
-          { user_id: bassilUserId, role: 'assistant', content: reply },
-        ])
-        const backgroundTask = extractAndSaveBassilFacts(
-          bassilSupabase,
-          bassilUserId,
-          lastBassilUserMessage.content,
-          reply
-        )
-        // @ts-ignore EdgeRuntime est fourni par le runtime Deno Deploy de Supabase.
-        if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(backgroundTask)
-      }
-
-      return new Response(JSON.stringify({ reply }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
     }
 
     const supabaseScoped =

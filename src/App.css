@@ -438,6 +438,15 @@
 }
 
 @media (max-width: 768px) {
+  /* Même seuil que .app-sidebar ci-dessus (768px) : au-delà, elle passe en position:fixed
+     (hors du flux), donc flex-direction n'a plus d'effet sur elle. Un seuil différent (900px,
+     utilisé ailleurs pour le menu public) laissait une bande 769-899px où le menu restait
+     sticky/280px DANS le flux mais déjà empilé en colonne au-dessus du contenu — une bande
+     étroite et haute au lieu d'un menu qui se réduit proprement. */
+  .app-layout {
+    flex-direction: column;
+  }
+
   .app-sidebar {
     position: fixed;
     top: 0;
@@ -452,6 +461,13 @@
 }
 
 .luna-home-greeting {
+  /* width:100% + max-width:100% : sans ça, dans un parent flex en colonne
+     (.luna-page-content, align-items:center), cet élément et son titre ne sont pas bornés à la
+     largeur disponible — ils peuvent rester plus larges que le viewport (texte ou boutons non
+     enveloppés), et body { overflow-x:hidden } masque silencieusement le débordement au lieu
+     d'un simple retour à la ligne — c'était la cause du titre "coupé". */
+  width: 100%;
+  max-width: 100%;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -459,7 +475,15 @@
   gap: 1rem;
 }
 
+.luna-home-greeting h1 {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  font-size: clamp(1.4rem, 4vw + 0.6rem, 2.2rem);
+}
+
 .luna-home-suggestions {
+  width: 100%;
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -3222,10 +3246,6 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .app-layout {
-    flex-direction: column;
-  }
-
   .dashboard-main {
     padding: 1.25rem 1.25rem 6rem;
   }

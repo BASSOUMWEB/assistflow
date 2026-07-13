@@ -12,9 +12,10 @@ const FALLBACK = {
   en: 'Sorry, I could not answer. Please try again shortly.',
 }
 
-// Guide flottant présent sur tout le site (sauf /luna, où LUNA occupe déjà ce rôle). Utilise
-// luna-chat avec persona="bassil" — même infrastructure, personnalité différente, aucune
-// mémoire ni outil, pour rester un simple guide léger et rapide.
+// Guide flottant présent sur tout le site (sauf /luna, où LUNA occupe déjà ce rôle). Appelle
+// bassil-chat, une Edge Function totalement séparée de luna-chat (le partage via persona="bassil"
+// ne fonctionnait pas de façon fiable), avec son propre system prompt en dur, aucune mémoire ni
+// outil, pour rester un simple guide léger et rapide.
 export default function BassilGuide() {
   const { lang } = useLanguage()
   const [open, setOpen] = useState(false)
@@ -40,11 +41,9 @@ export default function BassilGuide() {
     setInput('')
     setSending(true)
     try {
-      const requestBody = { messages: nextMessages, language: lang, persona: 'bassil' }
-      console.log('TRACE-1:', JSON.stringify(requestBody))
-      const { data, error } = await supabase.functions.invoke('luna-chat', { body: requestBody })
+      const requestBody = { messages: nextMessages, language: lang }
+      const { data, error } = await supabase.functions.invoke('bassil-chat', { body: requestBody })
       if (error) throw error
-      console.log('BASSIL — réponse reçue :', JSON.stringify(data))
       setMessages([...nextMessages, { role: 'assistant', content: data.reply }])
     } catch {
       setMessages([...nextMessages, { role: 'assistant', content: FALLBACK[lang] }])
