@@ -35,6 +35,7 @@ export default function AppSidebar() {
   const [projectName, setProjectName] = useState('')
   const [creatingProject, setCreatingProject] = useState(false)
   const [showProjectForm, setShowProjectForm] = useState(false)
+  const [projectError, setProjectError] = useState(null)
   const [unseenOpportunities, setUnseenOpportunities] = useState(0)
 
   const loadChats = () => {
@@ -134,11 +135,21 @@ export default function AppSidebar() {
 
   const handleCreateProject = async (event) => {
     event.preventDefault()
-    if (!projectName.trim() || !profile) return
+    setProjectError(null)
+    if (!projectName.trim()) return
+    if (!profile?.id) {
+      setProjectError(lang === 'en' ? 'Profile not loaded yet, try again.' : 'Profil pas encore chargé, réessayez.')
+      return
+    }
     setCreatingProject(true)
-    await supabase.from('luna_projects').insert({ user_id: profile.id, name: projectName.trim() })
-    setProjectName('')
+    const { error } = await supabase.from('luna_projects').insert({ user_id: profile.id, name: projectName.trim() })
     setCreatingProject(false)
+    if (error) {
+      console.error('[AppSidebar] création projet échouée :', error)
+      setProjectError(lang === 'en' ? 'Could not create the project. Try again.' : 'Échec de la création du projet. Réessayez.')
+      return
+    }
+    setProjectName('')
     setShowProjectForm(false)
     loadProjects()
     window.dispatchEvent(new Event('luna-projects-updated'))
@@ -271,6 +282,7 @@ export default function AppSidebar() {
                 </button>
               </form>
             )}
+            {projectError && <p className="field-error">{projectError}</p>}
             <div className="luna-chat-list">
               {projects.map((project) => (
                 <div key={project.id} className="luna-chat-item">
