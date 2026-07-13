@@ -8,6 +8,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { useSEO } from '../hooks/useSEO'
 import { dashboardGreeting } from '../utils/greeting'
 import { useBassilToastStore } from '../store/bassilToastStore'
+import LunaAttachMenu from '../components/ui/LunaAttachMenu'
 
 function autoTitle(text) {
   const trimmed = text.trim().replace(/\s+/g, ' ')
@@ -108,25 +109,7 @@ export default function Luna() {
   const voiceRequestedAtRef = useRef(null)
   const fileInputRef = useRef(null)
   const cameraInputRef = useRef(null)
-  const attachMenuRef = useRef(null)
-  const [attachMenuOpen, setAttachMenuOpen] = useState(false)
   const NO_MIC_MESSAGE = t('luna_no_mic')
-
-  useEffect(() => {
-    if (!attachMenuOpen) return
-    const handleClickOutside = (event) => {
-      if (attachMenuRef.current && !attachMenuRef.current.contains(event.target)) setAttachMenuOpen(false)
-    }
-    const handleEscape = (event) => {
-      if (event.key === 'Escape') setAttachMenuOpen(false)
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    document.addEventListener('keydown', handleEscape)
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('keydown', handleEscape)
-    }
-  }, [attachMenuOpen])
 
   const ATTACHMENT_ERROR_MESSAGES = {
     type:
@@ -142,7 +125,6 @@ export default function Luna() {
   const handleFileSelect = async (event) => {
     const file = event.target.files?.[0]
     event.target.value = ''
-    setAttachMenuOpen(false)
     if (!file) return
     setAttachmentError(null)
 
@@ -182,7 +164,6 @@ export default function Luna() {
   // puis convertie en image jointe comme n'importe quel fichier sélectionné. Non testable
   // visuellement ici (pas de navigateur) — implémentation standard, best-effort.
   const handleScreenCapture = async () => {
-    setAttachMenuOpen(false)
     try {
       const stream = await navigator.mediaDevices.getDisplayMedia({ video: true })
       const video = document.createElement('video')
@@ -218,6 +199,15 @@ export default function Luna() {
     } catch {
       // Annulé par l'utilisateur (boîte de dialogue fermée) ou refusé — pas une vraie erreur.
     }
+  }
+
+  // Pas de type d'attachement "lien" côté luna-chat (uniquement image/document en base64) : le
+  // lien est simplement inséré dans le champ de texte, LUNA peut ensuite le lire/chercher via
+  // web_search comme n'importe quelle URL mentionnée dans un message.
+  const handleAddLink = () => {
+    const url = window.prompt(lang === 'en' ? 'Paste the link:' : 'Colle le lien :')
+    if (!url?.trim()) return
+    setInput((prev) => (prev ? `${prev.trim()} ${url.trim()}` : url.trim()))
   }
 
   const clearSilenceTimer = () => {
@@ -810,64 +800,21 @@ export default function Luna() {
             onChange={handleFileSelect}
             hidden
           />
-          <div className="luna-attach-wrap" ref={attachMenuRef}>
-            {attachMenuOpen && (
-              <div className="luna-attach-menu">
-                <button
-                  type="button"
-                  className="luna-attach-menu-item"
-                  onClick={() => {
-                    setAttachMenuOpen(false)
-                    cameraInputRef.current?.click()
-                  }}
-                >
-                  <span className="luna-attach-menu-icon">📷</span>
-                  <span>{lang === 'en' ? 'Take a photo' : 'Prendre une photo'}</span>
-                </button>
-                <button
-                  type="button"
-                  className="luna-attach-menu-item"
-                  onClick={() => {
-                    setAttachMenuOpen(false)
-                    if (fileInputRef.current) fileInputRef.current.accept = 'image/jpeg,image/png,image/webp'
-                    fileInputRef.current?.click()
-                  }}
-                >
-                  <span className="luna-attach-menu-icon">🖼️</span>
-                  <span>{lang === 'en' ? 'Add photos' : 'Ajouter des photos'}</span>
-                </button>
-                <button
-                  type="button"
-                  className="luna-attach-menu-item"
-                  onClick={() => {
-                    setAttachMenuOpen(false)
-                    if (fileInputRef.current) fileInputRef.current.accept = 'application/pdf'
-                    fileInputRef.current?.click()
-                  }}
-                >
-                  <span className="luna-attach-menu-icon">📄</span>
-                  <span>{lang === 'en' ? 'Add files' : 'Ajouter des fichiers'}</span>
-                </button>
-                {supportsScreenCapture && (
-                  <button type="button" className="luna-attach-menu-item" onClick={handleScreenCapture}>
-                    <span className="luna-attach-menu-icon">🖥️</span>
-                    <span>{lang === 'en' ? 'Take a screenshot' : "Faire une capture d'écran"}</span>
-                  </button>
-                )}
-              </div>
-            )}
-            <button
-              type="button"
-              className={`luna-attach-button${attachMenuOpen ? ' open' : ''}`}
-              onClick={() => setAttachMenuOpen((v) => !v)}
-              disabled={sending}
-              aria-label={lang === 'en' ? 'Add' : 'Ajouter'}
-              aria-expanded={attachMenuOpen}
-              title={lang === 'en' ? 'Add a photo, file or screenshot' : 'Ajouter une photo, un fichier ou une capture'}
-            >
-              +
-            </button>
-          </div>
+          <LunaAttachMenu
+            lang={lang}
+            disabled={sending}
+            onTakePhoto={() => cameraInputRef.current?.click()}
+            onAddPhotos={() => {
+              if (fileInputRef.current) fileInputRef.current.accept = 'image/jpeg,image/png,image/webp'
+              fileInputRef.current?.click()
+            }}
+            onAddFiles={() => {
+              if (fileInputRef.current) fileInputRef.current.accept = 'application/pdf'
+              fileInputRef.current?.click()
+            }}
+            onScreenCapture={supportsScreenCapture ? handleScreenCapture : null}
+            onAddLink={handleAddLink}
+          />
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}
