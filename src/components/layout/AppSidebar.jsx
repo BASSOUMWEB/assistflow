@@ -29,6 +29,8 @@ export default function AppSidebar() {
   const [chats, setChats] = useState([])
   const [chatId, setChatId] = useState(null)
   const [deleteConfirmId, setDeleteConfirmId] = useState(null)
+  const [renamingId, setRenamingId] = useState(null)
+  const [renameValue, setRenameValue] = useState('')
   const [projects, setProjects] = useState([])
   const [projectName, setProjectName] = useState('')
   const [creatingProject, setCreatingProject] = useState(false)
@@ -109,6 +111,22 @@ export default function AppSidebar() {
     await supabase.from('luna_chats').delete().eq('id', id)
   }
 
+  const startRename = (chat) => {
+    setRenamingId(chat.id)
+    setRenameValue(chat.title ?? '')
+  }
+
+  const commitRename = async (id) => {
+    const newTitle = renameValue.trim()
+    setRenamingId(null)
+    if (!newTitle) return
+    const previous = chats.find((c) => c.id === id)?.title
+    if (newTitle === previous) return
+    setChats((prev) => prev.map((c) => (c.id === id ? { ...c, title: newTitle } : c)))
+    await supabase.from('luna_chats').update({ title: newTitle }).eq('id', id)
+    window.dispatchEvent(new Event('luna-chats-updated'))
+  }
+
   const selectProject = (id) => {
     navigate(`/luna?project=${id}`)
     closeOnMobile()
@@ -174,10 +192,24 @@ export default function AppSidebar() {
           <div className="luna-chat-list">
             {chats.map((chat) => (
               <div key={chat.id} className={`luna-chat-item${chat.id === chatId ? ' active' : ''}`}>
-                <button type="button" className="luna-chat-item-select" onClick={() => selectChat(chat.id)}>
-                  <span className="luna-chat-item-title">{chat.title}</span>
-                  <span className="luna-chat-item-date">{relativeDate(chat.created_at, lang)}</span>
-                </button>
+                {renamingId === chat.id ? (
+                  <input
+                    className="luna-chat-item-rename-input"
+                    value={renameValue}
+                    autoFocus
+                    onChange={(e) => setRenameValue(e.target.value)}
+                    onBlur={() => commitRename(chat.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.currentTarget.blur()
+                      if (e.key === 'Escape') setRenamingId(null)
+                    }}
+                  />
+                ) : (
+                  <button type="button" className="luna-chat-item-select" onClick={() => selectChat(chat.id)}>
+                    <span className="luna-chat-item-title">{chat.title}</span>
+                    <span className="luna-chat-item-date">{relativeDate(chat.created_at, lang)}</span>
+                  </button>
+                )}
                 {deleteConfirmId === chat.id ? (
                   <span className="luna-chat-item-confirm">
                     <button type="button" onClick={() => deleteChat(chat.id)} aria-label="Confirmer">
@@ -187,17 +219,28 @@ export default function AppSidebar() {
                       ✕
                     </button>
                   </span>
-                ) : (
-                  <button
-                    type="button"
-                    className="luna-chat-item-delete"
-                    onClick={() => setDeleteConfirmId(chat.id)}
-                    aria-label={lang === 'en' ? 'Delete' : 'Supprimer'}
-                    title={lang === 'en' ? 'Delete' : 'Supprimer'}
-                  >
-                    🗑️
-                  </button>
-                )}
+                ) : renamingId !== chat.id ? (
+                  <span className="luna-chat-item-actions">
+                    <button
+                      type="button"
+                      className="luna-chat-item-rename"
+                      onClick={() => startRename(chat)}
+                      aria-label={lang === 'en' ? 'Rename' : 'Renommer'}
+                      title={lang === 'en' ? 'Rename' : 'Renommer'}
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      type="button"
+                      className="luna-chat-item-delete"
+                      onClick={() => setDeleteConfirmId(chat.id)}
+                      aria-label={lang === 'en' ? 'Delete' : 'Supprimer'}
+                      title={lang === 'en' ? 'Delete' : 'Supprimer'}
+                    >
+                      🗑️
+                    </button>
+                  </span>
+                ) : null}
               </div>
             ))}
           </div>

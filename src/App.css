@@ -2307,6 +2307,14 @@
   color: rgba(255, 255, 255, 0.4);
 }
 
+.luna-chat-item-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-right: 0.3rem;
+}
+
+.luna-chat-item-rename,
 .luna-chat-item-delete {
   background: none;
   border: none;
@@ -2319,12 +2327,30 @@
   flex-shrink: 0;
 }
 
+.luna-chat-item:hover .luna-chat-item-rename,
 .luna-chat-item:hover .luna-chat-item-delete {
   opacity: 1;
 }
 
+.luna-chat-item-rename:hover {
+  color: var(--purple-light);
+}
+
 .luna-chat-item-delete:hover {
   color: #ff8a8a;
+}
+
+.luna-chat-item-rename-input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(123, 47, 190, 0.5);
+  border-radius: 8px;
+  color: var(--white);
+  font-size: 0.82rem;
+  padding: 0.5rem 0.6rem;
+  margin: 0.15rem;
+  outline: none;
 }
 
 .luna-chat-item-confirm {
