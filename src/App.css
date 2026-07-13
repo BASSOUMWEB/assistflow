@@ -2841,21 +2841,19 @@
 }
 
 .luna-attach-menu {
-  /* Centré sur le bouton (left:50% + translateX(-50%)) plutôt qu'aligné sur son bord gauche :
-     reste toujours juste au-dessus du 📎, quelle que soit sa position réelle sur l'écran, au
-     lieu de dépendre d'un simple left:0 qui pouvait donner l'impression d'un menu "collé au
-     bord" selon où se trouve le bouton dans la barre. width:max-content + max-width : épouse
-     le texte des options au lieu d'un cadre large fixe, tout en ne débordant jamais l'écran
-     sur mobile (calc(100vw - 2rem) en filet de sécurité). */
+  /* Aligné sur le bord gauche du bouton (comme ChatGPT), jamais centré ni collé au bord de
+     l'écran : position:absolute par rapport à .luna-attach-wrap (position:relative), bottom:100%
+     pour s'ouvrir juste au-dessus. width:max-content + max-width : épouse le texte des options
+     au lieu d'un cadre large fixe, tout en ne débordant jamais l'écran (calc(100vw - 2rem) en
+     filet de sécurité, utile si le bouton est proche du bord gauche sur mobile). */
   position: absolute;
   bottom: calc(100% + 0.5rem);
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   width: max-content;
-  max-width: min(200px, calc(100vw - 2rem));
+  max-width: min(240px, calc(100vw - 2rem));
   padding: 0.35rem;
   background: rgba(14, 10, 26, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -2883,6 +2881,14 @@
 
 .luna-attach-menu button:hover {
   background: rgba(155, 89, 182, 0.18);
+}
+
+/* "Prendre une photo" (capture="environment") n'a de sens que sur mobile/tablette — masqué au
+   clavier+souris plutôt que d'afficher une option qui ouvrirait juste le même sélecteur générique. */
+@media (min-width: 769px) {
+  .luna-attach-menu-mobile-only {
+    display: none;
+  }
 }
 
 .luna-attachment-preview {

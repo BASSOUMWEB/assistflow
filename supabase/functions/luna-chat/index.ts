@@ -422,9 +422,12 @@ Deno.serve(async (req) => {
         const project = projectRes.data as { name: string; description?: string } | null
         if (project) {
           projectContext =
-            `\n\nVous travaillez actuellement dans le projet "${project.name}"` +
-            (project.description ? ` : ${project.description}` : '.') +
-            ' Garde ce contexte à l\'esprit et fais-y référence naturellement quand c\'est pertinent.'
+            `\n\nTu es en mode PROJET actif : "${project.name}"` +
+            (project.description ? ` — ${project.description}.` : '.') +
+            ' Ton rôle est d\'accompagner activement l\'utilisateur pour faire avancer CE projet précis, ' +
+            'pas de te contenter de le mentionner. Propose des idées concrètes, pose des questions pour ' +
+            'clarifier les objectifs, aide à structurer les étapes, et souviens-toi de l\'avancement ' +
+            'mentionné dans les échanges liés à ce projet.'
         }
 
         // Opportunité détectée non encore mentionnée : injectée une seule fois dans le prompt,

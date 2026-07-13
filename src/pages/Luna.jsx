@@ -168,6 +168,51 @@ export default function Luna() {
     setAttachmentError(null)
   }
 
+  const supportsScreenCapture = Boolean(navigator.mediaDevices?.getDisplayMedia)
+
+  // Capture d'écran réelle via getDisplayMedia (l'utilisateur choisit un écran/fenêtre/onglet
+  // dans la boîte de dialogue native du navigateur), une frame dessinée sur un canvas caché,
+  // puis convertie en image jointe comme n'importe quel fichier sélectionné. Non testable
+  // visuellement ici (pas de navigateur) — implémentation standard, best-effort.
+  const handleScreenCapture = async () => {
+    setAttachMenuOpen(false)
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true })
+      const video = document.createElement('video')
+      video.muted = true
+      video.playsInline = true
+      video.srcObject = stream
+      await new Promise((resolve) => {
+        video.onloadedmetadata = () => {
+          video.play().catch(() => {})
+          resolve()
+        }
+      })
+      const canvas = document.createElement('canvas')
+      canvas.width = video.videoWidth
+      canvas.height = video.videoHeight
+      canvas.getContext('2d').drawImage(video, 0, 0)
+      stream.getTracks().forEach((track) => track.stop())
+      canvas.toBlob((blob) => {
+        if (!blob) return
+        const reader = new FileReader()
+        reader.onload = () => {
+          const base64 = String(reader.result).split(',')[1] ?? ''
+          setAttachment({
+            name: 'capture-ecran.png',
+            mediaType: 'image/png',
+            kind: 'image',
+            base64,
+            previewUrl: `data:image/png;base64,${base64}`,
+          })
+        }
+        reader.readAsDataURL(blob)
+      }, 'image/png')
+    } catch {
+      // Annulé par l'utilisateur (boîte de dialogue fermée) ou refusé — pas une vraie erreur.
+    }
+  }
+
   const clearSilenceTimer = () => {
     clearTimeout(silenceTimerRef.current)
     silenceTimerRef.current = null
@@ -293,6 +338,25 @@ export default function Luna() {
     window.addEventListener('luna-projects-updated', loadProjects)
     return () => window.removeEventListener('luna-projects-updated', loadProjects)
   }, [])
+
+  // Ouverture d'un projet SANS conversation déjà choisie : LUNA propose activement son aide
+  // tout de suite, plutôt que d'attendre un premier message — message local (pas d'appel API),
+  // garanti correct et instantané. Ne se déclenche plus une fois qu'un chat existe (chatId posé).
+  useEffect(() => {
+    if (!projectId || chatId) return
+    const project = projects.find((p) => p.id === projectId)
+    if (!project) return
+    setMessages([
+      {
+        role: 'assistant',
+        content:
+          lang === 'en'
+            ? `We're working on ${project.name}! How can I help today? I can think it through with you, look things up, organize your ideas, write content...`
+            : `On travaille sur ${project.name} ! Comment puis-je t'aider aujourd'hui ? Je peux réfléchir avec toi, chercher des infos, organiser tes idées, rédiger du contenu...`,
+      },
+    ])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId, chatId, projects])
 
   useEffect(() => {
     let active = true
@@ -566,7 +630,7 @@ export default function Luna() {
   // Page d'accueil LUNA (fusionnée avec le dashboard) : aucune conversation choisie et rien
   // encore envoyé dans celle par défaut → salutation + suggestions de démarrage. Dès qu'un
   // message part ou qu'un historique est rouvert, on retombe sur la vue conversation normale.
-  const isHome = !chatId && messages.length <= 1
+  const isHome = !chatId && !projectId && messages.length <= 1
 
   return (
     <div className="luna-page">
@@ -746,40 +810,26 @@ export default function Luna() {
                   type="button"
                   onClick={() => {
                     setAttachMenuOpen(false)
-                    if (fileInputRef.current) fileInputRef.current.accept = 'image/jpeg,image/png,image/webp'
+                    if (fileInputRef.current) fileInputRef.current.accept = 'image/jpeg,image/png,image/webp,application/pdf'
                     fileInputRef.current?.click()
                   }}
                 >
-                  📷 {lang === 'en' ? 'Photo' : 'Photo'}
+                  📎 {lang === 'en' ? 'Add photos and files' : 'Ajouter des photos et fichiers'}
                 </button>
+                {supportsScreenCapture && (
+                  <button type="button" onClick={handleScreenCapture}>
+                    📷 {lang === 'en' ? 'Take a screenshot' : "Faire une capture d'écran"}
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => {
-                    setAttachMenuOpen(false)
-                    if (fileInputRef.current) fileInputRef.current.accept = 'image/jpeg,image/png,image/webp'
-                    fileInputRef.current?.click()
-                  }}
-                >
-                  📸 {lang === 'en' ? 'Screenshot' : "Capture d'écran"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAttachMenuOpen(false)
-                    if (fileInputRef.current) fileInputRef.current.accept = 'application/pdf'
-                    fileInputRef.current?.click()
-                  }}
-                >
-                  📄 {lang === 'en' ? 'Document (PDF)' : 'Document (PDF)'}
-                </button>
-                <button
-                  type="button"
+                  className="luna-attach-menu-mobile-only"
                   onClick={() => {
                     setAttachMenuOpen(false)
                     cameraInputRef.current?.click()
                   }}
                 >
-                  🖼️ {lang === 'en' ? 'Take a photo' : 'Prendre une photo'}
+                  📸 {lang === 'en' ? 'Take a photo' : 'Prendre une photo'}
                 </button>
               </div>
             )}
