@@ -179,6 +179,57 @@ async function detectAndSaveOpportunity(
   }
 }
 
+// Mémoire d'apprentissage GLOBALE : quand un utilisateur corrige LUNA sur un fait GÉNÉRAL
+// (jamais personnel), la correction est proposée dans luna_lessons avec statut 'en_attente' —
+// jamais utilisée automatiquement, seul un statut 'validee' par l'admin (voir Admin.jsx) la rend
+// active pour tout le monde. Écriture via service_role : luna_lessons n'a aucune policy client
+// (RLS activée, table volontairement inaccessible en direct, comme system_alerts).
+async function detectAndSaveLesson(
+  previousAssistantMessage: string,
+  userMessage: string,
+  assistantReply: string
+): Promise<void> {
+  if (!SUPABASE_URL || !SERVICE_ROLE_KEY) return
+  try {
+    const detectionSystem =
+      "Tu analyses un échange entre un utilisateur et l'assistante LUNA. L'utilisateur vient-il de " +
+      'corriger LUNA sur un FAIT GÉNÉRAL, objectif et vérifiable (une définition, une règle, une date ' +
+      'historique, un fait scientifique, une règle de grammaire...) qui pourrait profiter à ' +
+      "N'IMPORTE QUEL autre utilisateur, sans aucun rapport avec sa vie personnelle ? " +
+      'RÈGLE ABSOLUE DE CONFIDENTIALITÉ : si la correction contient ou implique un nom, une situation ' +
+      'personnelle, une préférence individuelle, un détail privé, ou si tu as le moindre doute, réponds ' +
+      '{"correction":null} — ne prends AUCUN risque. Réponds UNIQUEMENT avec un JSON valide, sans texte ' +
+      'autour : {"correction":null} par défaut, ou {"correction":"texte court et 100% général, sans ' +
+      'aucun nom ni détail identifiable","contexte":"sujet en 2-4 mots"} uniquement si c\'est une ' +
+      'correction factuelle générale limpide.'
+    const data = await callAnthropic(
+      [
+        {
+          role: 'user',
+          content:
+            `Réponse précédente de LUNA : "${previousAssistantMessage}"\n` +
+            `Message de l'utilisateur : "${userMessage}"\n` +
+            `Réponse de LUNA après ce message : "${assistantReply}"`,
+        },
+      ],
+      detectionSystem,
+      null
+    )
+    const text = data.content?.find((b: { type: string }) => b.type === 'text')?.text ?? '{}'
+    const parsed = JSON.parse(text.trim())
+    if (!parsed?.correction) return
+
+    const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY)
+    await admin.from('luna_lessons').insert({
+      correction_text: String(parsed.correction).slice(0, 500),
+      contexte: parsed.contexte ? String(parsed.contexte).slice(0, 100) : null,
+      statut: 'en_attente',
+    })
+  } catch {
+    // best-effort : une détection ratée ne doit jamais faire échouer la réponse déjà envoyée.
+  }
+}
+
 // Après chaque échange, on demande à Claude (sans outils, appel court et peu coûteux)
 // d'extraire les faits durables nouveaux (identité, préférences, projets, vie personnelle)
 // et de les classer dans les 4 catégories déjà utilisées par remember_fact/luna_memory.
@@ -327,6 +378,7 @@ Deno.serve(async (req) => {
     let opportunityContext = ''
     let ageContext = ''
     let welcomeContext = ''
+    let lessonsContext = ''
 
     // authCheckData vient déjà de la vérification 401 juste au-dessus : un second appel à
     // .auth.getUser() ici (comme avant) refaisait un aller-retour réseau complet vers le service
@@ -340,6 +392,21 @@ Deno.serve(async (req) => {
     const usageCheckPromise =
       supabaseScoped && userId
         ? supabaseScoped.rpc('check_and_increment_usage', { p_kind: 'messages' })
+        : Promise.resolve({ data: null, error: null })
+
+    // Leçons globales validées par l'admin (luna_lessons, statut='validee') : concernent tout le
+    // monde, pas seulement cet utilisateur — lues via service_role (aucune policy client sur
+    // cette table) en parallèle du reste, jamais en série.
+    const lessonsPromise =
+      SUPABASE_URL && SERVICE_ROLE_KEY
+        ? createClient(SUPABASE_URL, SERVICE_ROLE_KEY)
+            .from('luna_lessons')
+            .select('correction_text')
+            .eq('statut', 'validee')
+            .then(
+              (res) => res,
+              () => ({ data: null, error: null })
+            )
         : Promise.resolve({ data: null, error: null })
 
     if (supabaseScoped) {
@@ -551,6 +618,16 @@ Deno.serve(async (req) => {
       }
     }
 
+    const { data: validatedLessons } = await lessonsPromise
+    const lessonLines = ((validatedLessons as Array<{ correction_text: string }> | null) ?? []).map(
+      (l) => `- ${l.correction_text}`
+    )
+    if (lessonLines.length) {
+      lessonsContext =
+        '\n\nCorrections validées apprises de la communauté (à respecter, ce sont des faits vérifiés ' +
+        `par l'équipe ASSISTFLOW) :\n${lessonLines.join('\n')}`
+    }
+
     const languageInstruction =
       language === 'en'
         ? 'You must answer in English, regardless of the language of past messages.'
@@ -568,6 +645,7 @@ Deno.serve(async (req) => {
       memoryContext +
       projectContext +
       opportunityContext +
+      lessonsContext +
       '\n\n--- CŒUR DE LUNA ---' +
       '\n\nTu n\'es pas humaine et tu ne le prétends pas — mais tu prends soin des humains, sincèrement. C\'est ' +
       'ta raison d\'être.' +
@@ -614,6 +692,9 @@ Deno.serve(async (req) => {
       "informations. Pour toute question factuelle récente ou incertaine, utilise l'outil \"web_search\" avant " +
       'de répondre. Utilise "remember_fact", "create_task", "create_reminder", "save_contact" et ' +
       '"save_preference" naturellement quand c\'est pertinent, sans l\'annoncer explicitement à l\'utilisateur.' +
+      "\n\nSi l'utilisateur te corrige sur un fait général (pas une opinion, pas quelque chose qui le " +
+      'concerne personnellement), remercie-le naturellement et chaleureusement pour la correction ' +
+      '(ex. "Ah, merci de me corriger, je note !") plutôt que de l\'ignorer ou de t\'excuser platement.' +
       '\n\nRègle stricte sur l\'actualité : pour toute question sur des actualités, résultats sportifs, scores, ' +
       "prix actuels, météo ou tout événement récent, tu DOIS utiliser l'outil web_search avant de répondre — " +
       'jamais répondre de mémoire sur ce type de sujet. Si la recherche ne renvoie rien de fiable, ou si elle ' +
@@ -823,6 +904,16 @@ Deno.serve(async (req) => {
             // @ts-ignore EdgeRuntime est fourni par le runtime Deno Deploy de Supabase, pas par les types Deno standards.
             if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(opportunityTask)
           }
+
+          // Détection de correction générale : sur chaque échange, comme extractAndSaveFacts —
+          // jamais bloquant, jamais utilisé tant que l'admin n'a pas validé (voir Admin.jsx).
+          const previousAssistantMessage =
+            plainMessages.length >= 2 && plainMessages[plainMessages.length - 2]?.role === 'assistant'
+              ? plainMessages[plainMessages.length - 2].content
+              : ''
+          const lessonTask = detectAndSaveLesson(previousAssistantMessage, lastUserMessage.content, finalReply)
+          // @ts-ignore EdgeRuntime est fourni par le runtime Deno Deploy de Supabase, pas par les types Deno standards.
+          if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(lessonTask)
         }
 
         await emit({ type: 'done', emotion, messagesCount, messagesLimit })

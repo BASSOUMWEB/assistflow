@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import GlassCard from '../components/ui/GlassCard'
+import MagneticButton from '../components/ui/MagneticButton'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../store/authStore'
 import { ADMIN_EMAIL } from '../config/site'
@@ -12,6 +13,11 @@ export default function Admin() {
   const [users, setUsers] = useState(null)
   const [stats, setStats] = useState(null)
   const [error, setError] = useState(null)
+  const [lessons, setLessons] = useState(null)
+
+  const loadLessons = () => {
+    supabase.rpc('admin_list_lessons').then(({ data }) => setLessons(data ?? []))
+  }
 
   useEffect(() => {
     if (loading) return
@@ -32,7 +38,13 @@ export default function Admin() {
         setStats(statsRes.data?.[0] ?? null)
       }
     )
+    loadLessons()
   }, [loading, session, navigate])
+
+  const reviewLesson = async (id, status) => {
+    setLessons((prev) => prev.map((l) => (l.id === id ? { ...l, statut: status } : l)))
+    await supabase.rpc('admin_review_lesson', { p_id: id, p_status: status })
+  }
 
   if (!session || session.user?.email !== ADMIN_EMAIL) return null
 
@@ -87,6 +99,40 @@ export default function Admin() {
                 <span>{new Date(user.created_at).toLocaleDateString('fr-FR')}</span>
               </li>
             ))}
+          </ul>
+        )}
+      </GlassCard>
+
+      <GlassCard className="page-block">
+        <h2>Corrections proposées par les utilisateurs</h2>
+        <p className="page-hero-subtitle" style={{ textAlign: 'left' }}>
+          Faits généraux corrigés par des utilisateurs — validez uniquement ceux qui sont réellement vrais et
+          100% généraux (aucune info personnelle) avant qu'ils ne profitent à tout le monde.
+        </p>
+        {!lessons ? (
+          <p>Chargement…</p>
+        ) : lessons.filter((l) => l.statut === 'en_attente').length === 0 ? (
+          <p className="dashboard-note">Aucune correction en attente.</p>
+        ) : (
+          <ul className="item-list">
+            {lessons
+              .filter((l) => l.statut === 'en_attente')
+              .map((lesson) => (
+                <li key={lesson.id}>
+                  <span>
+                    {lesson.contexte && <strong>{lesson.contexte} · </strong>}
+                    {lesson.correction_text}
+                  </span>
+                  <span className="danger-confirm-actions">
+                    <MagneticButton className="btn-primary" onClick={() => reviewLesson(lesson.id, 'validee')}>
+                      Valider
+                    </MagneticButton>
+                    <button type="button" onClick={() => reviewLesson(lesson.id, 'rejetee')}>
+                      Rejeter
+                    </button>
+                  </span>
+                </li>
+              ))}
           </ul>
         )}
       </GlassCard>
