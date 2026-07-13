@@ -110,6 +110,7 @@ export default function Luna() {
   const voiceRequestedAtRef = useRef(null)
   const fileInputRef = useRef(null)
   const cameraInputRef = useRef(null)
+  const skipHistoryReloadRef = useRef(false)
   const NO_MIC_MESSAGE = t('luna_no_mic')
 
   const ATTACHMENT_ERROR_MESSAGES = {
@@ -293,6 +294,16 @@ export default function Luna() {
   // Historique de la conversation sélectionnée dans le panneau latéral. Sans chat_id, on
   // reste sur le message d'accueil ("Nouvelle conversation").
   useEffect(() => {
+    // Le premier message d'une conversation crée le chat_id EN PLEIN ENVOI (voir send()), ce qui
+    // change l'URL et redéclenche cet effet pendant que la réponse est encore en cours de
+    // streaming — luna_conversations ne contient pas encore la ligne (elle n'est écrite qu'une
+    // fois la réponse complète côté serveur). Sans ce garde-fou, ce rechargement remplaçait le
+    // message tout juste envoyé (et la bulle LUNA en cours) par le simple message d'accueil :
+    // c'était la cause exacte du "mon message disparaît de l'écran".
+    if (skipHistoryReloadRef.current) {
+      skipHistoryReloadRef.current = false
+      return
+    }
     let active = true
     if (!chatId) {
       setMessages([{ role: 'assistant', content: t('luna_welcome') }])
@@ -440,6 +451,7 @@ export default function Luna() {
           .single()
         if (newChat) {
           activeChatId = newChat.id
+          skipHistoryReloadRef.current = true
           setSearchParams(projectId ? { project: projectId, chat: newChat.id } : { chat: newChat.id }, { replace: true })
           // Prévient le menu latéral partagé qu'une nouvelle conversation vient d'apparaître,
           // pour qu'il rafraîchisse son historique sans état partagé ni store dédié.

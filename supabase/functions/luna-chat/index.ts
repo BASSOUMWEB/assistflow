@@ -326,6 +326,7 @@ Deno.serve(async (req) => {
     let projectContext = ''
     let opportunityContext = ''
     let ageContext = ''
+    let welcomeContext = ''
 
     if (supabaseScoped) {
       const { data: userData } = await supabaseScoped.auth.getUser()
@@ -345,7 +346,7 @@ Deno.serve(async (req) => {
           }
         }
 
-        const [profileRes, settingsRes, preferencesRes, memoryRes, projectRes, opportunityRes] = await Promise.all([
+        const [profileRes, settingsRes, preferencesRes, memoryRes, projectRes, opportunityRes, lastVisitRes] = await Promise.all([
           safe(supabaseScoped.from('profiles').select('first_name').eq('id', uid).maybeSingle()),
           safe(
             supabaseScoped.from('user_settings').select('memory_enabled, age_range').eq('user_id', uid).maybeSingle()
@@ -378,6 +379,17 @@ Deno.serve(async (req) => {
               .eq('seen', false)
               .order('created_at', { ascending: false })
               .limit(1)
+          ),
+          // Dernier message AVANT celui-ci (la ligne de cet échange n'est écrite qu'après la
+          // réponse, plus bas) : sert à détecter un retour après absence pour un accueil adapté.
+          safe(
+            supabaseScoped
+              .from('luna_conversations')
+              .select('created_at')
+              .eq('user_id', uid)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle()
           ),
         ])
 
@@ -417,6 +429,38 @@ Deno.serve(async (req) => {
           }
         } else if (preferenceLines.length) {
           memoryContext = `\n\nPréférences de cette personne :\n${preferenceLines.join('\n')}`
+        }
+
+        // Accueil personnalisé façon "bon retour" : compare le tout dernier message de cette
+        // personne (avant celui-ci, qui n'est écrit qu'après la réponse) à maintenant. Pas de
+        // ligne de luna_conversations du tout = tout premier message jamais envoyé. Moins d'une
+        // heure = même session, comportement normal, aucune instruction ajoutée.
+        const lastVisitAt = (lastVisitRes.data as { created_at?: string } | null)?.created_at ?? null
+        if (!lastVisitAt) {
+          welcomeContext =
+            "\n\nC'est la toute première fois que cette personne te parle : présente-toi " +
+            'chaleureusement, souhaite-lui la bienvenue' +
+            (firstName ? ` en utilisant son prénom (${firstName})` : '') +
+            ", avant de répondre à sa demande."
+        } else {
+          const hoursSinceLastVisit = (Date.now() - new Date(lastVisitAt).getTime()) / 3_600_000
+          if (hoursSinceLastVisit >= 1) {
+            const label =
+              hoursSinceLastVisit >= 24
+                ? `${Math.floor(hoursSinceLastVisit / 24)} jour(s)`
+                : `${Math.round(hoursSinceLastVisit)} heure(s)`
+            welcomeContext =
+              `\n\nCette personne revient après une absence d'environ ${label} (dernière conversation avant ` +
+              'ce message). Accueille-la chaleureusement pour son retour, avec une formulation variée à chaque ' +
+              'fois (ex. "Bon retour ! Contente de te revoir 😊", "Ça faisait un moment ! Comment vas-tu ?"), ' +
+              'sans être répétitive.' +
+              (memoryContext
+                ? ' Si tu connais le sujet de vos échanges précédents, tu peux y faire référence ' +
+                  'naturellement (ex. "La dernière fois on parlait de ton lancement, ça avance ?").'
+                : '') +
+              " Ne fais PAS ce rappel de retour si ce n'est pas le tout début de ta réponse."
+          }
+          // hoursSinceLastVisit < 1 : même session, aucune instruction — conversation normale.
         }
 
         const project = projectRes.data as { name: string; description?: string } | null
@@ -502,6 +546,7 @@ Deno.serve(async (req) => {
       "concise et utile, comme une amie proche autant qu'une assistante business." +
       (firstName ? ` Tu parles à ${firstName} et tu utilises son prénom naturellement, sans en abuser.` : '') +
       ageContext +
+      welcomeContext +
       memoryContext +
       projectContext +
       opportunityContext +
@@ -551,6 +596,12 @@ Deno.serve(async (req) => {
       "informations. Pour toute question factuelle récente ou incertaine, utilise l'outil \"web_search\" avant " +
       'de répondre. Utilise "remember_fact", "create_task", "create_reminder", "save_contact" et ' +
       '"save_preference" naturellement quand c\'est pertinent, sans l\'annoncer explicitement à l\'utilisateur.' +
+      '\n\nRègle stricte sur l\'actualité : pour toute question sur des actualités, résultats sportifs, scores, ' +
+      "prix actuels, météo ou tout événement récent, tu DOIS utiliser l'outil web_search avant de répondre — " +
+      'jamais répondre de mémoire sur ce type de sujet. Si la recherche ne renvoie rien de fiable, ou si elle ' +
+      "n'est pas possible, dis-le honnêtement et avec chaleur (tu n'as pas accès à une information fiable en " +
+      'direct pour le moment) plutôt que d\'inventer un chiffre, une date, un score ou un résultat — propose ' +
+      'plutôt d\'aider sur autre chose. Ne présente JAMAIS une supposition comme un fait certain.' +
       '\n\nTu reçois toujours le message complet de l\'utilisateur. Ne demande JAMAIS de répéter. Si une demande ' +
       'est ambiguë, réponds au mieux et pose une question de précision APRÈS avoir donné un début de réponse utile.' +
       '\n\nTu peux voir les images et lire les documents envoyés. Analyse-les avec attention.' +
