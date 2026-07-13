@@ -7,6 +7,7 @@ import LegalFooter from '../components/layout/LegalFooter'
 // le <WhatsAppButton /> plus bas pour réactiver.
 // import WhatsAppButton from '../components/ui/WhatsAppButton'
 import SSLBadge from '../components/ui/SSLBadge'
+import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../store/authStore'
 import { useBassilToastStore } from '../store/bassilToastStore'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -22,6 +23,7 @@ export default function Signup() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [mode, setMode] = useState('amie')
+  const [ageRange, setAgeRange] = useState('')
   const [loading, setLoading] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const [pendingConfirmation, setPendingConfirmation] = useState(false)
@@ -45,6 +47,15 @@ export default function Signup() {
     setLoading(false)
     if (signUpError) return
     if (data?.session) {
+      // Optionnel (mission "protection des mineurs") : si renseigné à l'inscription, on
+      // l'enregistre tout de suite ; sinon l'utilisateur pourra toujours le faire plus tard
+      // depuis Paramètres. Sans session (confirmation email requise), impossible d'écrire dans
+      // user_settings (RLS = auth.uid()) — on ne perd rien, juste reporté à plus tard.
+      if (ageRange) {
+        await supabase
+          .from('user_settings')
+          .upsert({ user_id: data.session.user.id, age_range: ageRange }, { onConflict: 'user_id' })
+      }
       showBassilToast('Votre compte est maintenant sécurisé et surveillé.', 'info')
       navigate('/luna')
     } else {
@@ -130,6 +141,16 @@ export default function Signup() {
               Assistant business
             </button>
           </div>
+          <label>
+            Âge (optionnel)
+            <select value={ageRange} onChange={(e) => setAgeRange(e.target.value)}>
+              <option value="">Préférer ne pas répondre pour l'instant</option>
+              <option value="under13">Moins de 13 ans</option>
+              <option value="13-17">13-17 ans</option>
+              <option value="18plus">18 ans et plus</option>
+            </select>
+            <span className="field-hint">Permet à LUNA d'adapter son langage. Modifiable plus tard dans Paramètres.</span>
+          </label>
           {error && <p className="auth-error">{error}</p>}
           <MagneticButton type="submit" className="btn-primary" disabled={loading}>
             {loading ? 'Création…' : 'CRÉER MON COMPTE'}

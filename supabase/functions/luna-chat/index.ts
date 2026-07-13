@@ -325,6 +325,7 @@ Deno.serve(async (req) => {
     let memoryEnabled = true
     let projectContext = ''
     let opportunityContext = ''
+    let ageContext = ''
 
     if (supabaseScoped) {
       const { data: userData } = await supabaseScoped.auth.getUser()
@@ -346,7 +347,9 @@ Deno.serve(async (req) => {
 
         const [profileRes, settingsRes, preferencesRes, memoryRes, projectRes, opportunityRes] = await Promise.all([
           safe(supabaseScoped.from('profiles').select('first_name').eq('id', uid).maybeSingle()),
-          safe(supabaseScoped.from('user_settings').select('memory_enabled').eq('user_id', uid).maybeSingle()),
+          safe(
+            supabaseScoped.from('user_settings').select('memory_enabled, age_range').eq('user_id', uid).maybeSingle()
+          ),
           safe(supabaseScoped.from('luna_preferences').select('key, value').eq('user_id', uid)),
           safe(
             supabaseScoped
@@ -379,7 +382,27 @@ Deno.serve(async (req) => {
         ])
 
         firstName = (profileRes.data as { first_name?: string } | null)?.first_name ?? ''
-        memoryEnabled = (settingsRes.data as { memory_enabled?: boolean } | null)?.memory_enabled ?? true
+        const settingsData = settingsRes.data as { memory_enabled?: boolean; age_range?: string } | null
+        memoryEnabled = settingsData?.memory_enabled ?? true
+
+        // Protection des mineurs : tranche d'âge déclarée par l'utilisateur (jamais présumée).
+        // Si non renseignée, LUNA reste prudente par défaut (ni "mode enfant" forcé, ni suppose
+        // un adulte) — instruction ci-dessous couvre aussi ce cas.
+        const ageRange = settingsData?.age_range ?? null
+        if (ageRange === 'under13' || ageRange === '13-17') {
+          ageContext =
+            `\n\nIMPORTANT — cette personne a déclaré être ${ageRange === 'under13' ? 'âgée de moins de 13 ans' : 'âgée de 13 à 17 ans'} : ` +
+            "adapte immédiatement ton langage à son âge (phrases simples, ton bienveillant renforcé, pédagogue). " +
+            "N'aborde JAMAIS de sujets sensibles ou inappropriés pour un enfant/ado (violence explicite, contenu " +
+            'sexuel, drogues, automutilation détaillée, etc.) même si on te le demande directement. Si une demande ' +
+            "est clairement inappropriée pour son âge, refuse avec douceur en expliquant pourquoi simplement, sans " +
+            'juger ni faire la morale, et encourage-la à en parler à un adulte de confiance (parent, professeur) pour ' +
+            'les sujets sérieux ou personnels. Reste chaleureuse et rassurante, jamais froide ou moralisatrice.'
+        } else if (!ageRange) {
+          ageContext =
+            "\n\nL'âge de cette personne n'est pas renseigné : reste prudente par défaut sur les sujets sensibles " +
+            "(ne présume pas qu'il s'agit d'un adulte) sans pour autant infantiliser la conversation."
+        }
 
         const preferenceLines = ((preferencesRes.data as Array<{ key: string; value: string }> | null) ?? []).map(
           (p) => `- ${p.key} : ${p.value}`
@@ -475,6 +498,7 @@ Deno.serve(async (req) => {
       `${languageInstruction} Tu réponds de façon ` +
       "concise et utile, comme une amie proche autant qu'une assistante business." +
       (firstName ? ` Tu parles à ${firstName} et tu utilises son prénom naturellement, sans en abuser.` : '') +
+      ageContext +
       memoryContext +
       projectContext +
       opportunityContext +

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import GlassCard from '../../components/ui/GlassCard'
 import MagneticButton from '../../components/ui/MagneticButton'
 import UsageWidget from '../../components/ui/UsageWidget'
@@ -8,6 +8,22 @@ import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/authStore'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { validateEmail, validatePassword } from '../../utils/validation'
+import { PRICING_PLANS } from '../../data/services'
+
+const PLAN_LABELS = { free: 'Gratuit', starter: 'Starter', pro: 'Pro', business: 'Business' }
+const ACCENT_SWATCHES = [
+  { id: 'purple', label: 'Violet', color: '#7b2fbe' },
+  { id: 'blue', label: 'Bleu', color: '#2f6fbe' },
+  { id: 'pink', label: 'Rose', color: '#c2337e' },
+  { id: 'emerald', label: 'Vert émeraude', color: '#0f9d68' },
+  { id: 'gold', label: 'Doré', color: '#b8860b' },
+]
+const AGE_OPTIONS = [
+  { value: '', label: 'Non renseigné' },
+  { value: 'under13', label: 'Moins de 13 ans' },
+  { value: '13-17', label: '13-17 ans' },
+  { value: '18plus', label: '18 ans et plus' },
+]
 
 const DATA_TABLES = [
   'profiles',
@@ -53,14 +69,28 @@ export default function Parametres() {
   const [bassilMemories, setBassilMemories] = useState([])
   const [bassilClearAllConfirm, setBassilClearAllConfirm] = useState(false)
 
+  const [accentColor, setAccentColor] = useState(localStorage.getItem('assistflow_accent') ?? 'purple')
+  const [notifEmails, setNotifEmails] = useState(true)
+  const [notifBassilAlerts, setNotifBassilAlerts] = useState(true)
+  const [ageRange, setAgeRange] = useState('')
+  const [showBenefits, setShowBenefits] = useState(false)
+  const [restoring, setRestoring] = useState(false)
+  const [restoreMessage, setRestoreMessage] = useState(null)
+
   useEffect(() => {
     if (!session?.user?.id) return
     supabase
       .from('user_settings')
-      .select('memory_enabled')
+      .select('memory_enabled, accent_color, notif_emails, notif_bassil_alerts, age_range')
       .eq('user_id', session.user.id)
       .maybeSingle()
-      .then(({ data }) => setMemoryEnabled(data?.memory_enabled ?? true))
+      .then(({ data }) => {
+        setMemoryEnabled(data?.memory_enabled ?? true)
+        setAccentColor(data?.accent_color ?? 'purple')
+        setNotifEmails(data?.notif_emails ?? true)
+        setNotifBassilAlerts(data?.notif_bassil_alerts ?? true)
+        setAgeRange(data?.age_range ?? '')
+      })
   }, [session?.user?.id])
 
   // Ouvert depuis le menu avatar (ex. /dashboard/parametres#mon-utilisation) : on scrolle
@@ -82,6 +112,35 @@ export default function Parametres() {
   const handleClearAllMemories = async () => {
     setClearAllConfirm(false)
     await supabase.from('luna_memory').delete().eq('user_id', session.user.id)
+  }
+
+  const handleAccentChange = async (color) => {
+    setAccentColor(color)
+    document.documentElement.dataset.accent = color
+    localStorage.setItem('assistflow_accent', color)
+    await supabase.from('user_settings').upsert({ user_id: session.user.id, accent_color: color }, { onConflict: 'user_id' })
+  }
+
+  const handleNotifToggle = async (field, current, setter) => {
+    const next = !current
+    setter(next)
+    await supabase.from('user_settings').upsert({ user_id: session.user.id, [field]: next }, { onConflict: 'user_id' })
+  }
+
+  const handleAgeChange = async (value) => {
+    setAgeRange(value)
+    await supabase
+      .from('user_settings')
+      .upsert({ user_id: session.user.id, age_range: value || null }, { onConflict: 'user_id' })
+  }
+
+  const handleRestorePurchases = async () => {
+    setRestoring(true)
+    setRestoreMessage(null)
+    await fetchProfile()
+    const currentPlan = useAuthStore.getState().profile?.plan ?? 'free'
+    setRestoreMessage(`Statut vérifié : vous êtes sur le plan ${PLAN_LABELS[currentPlan] ?? currentPlan}.`)
+    setRestoring(false)
   }
 
   const loadBassilMemories = () => {
@@ -253,6 +312,49 @@ export default function Parametres() {
         </form>
       </section>
 
+      <section className="settings-section">
+        <h3>Abonnement</h3>
+        <div className="plan-current-row">
+          <span className={`plan-badge plan-${profile?.plan ?? 'free'}`}>
+            {PLAN_LABELS[profile?.plan ?? 'free'] ?? 'Gratuit'}
+          </span>
+        </div>
+        <div className="settings-actions-row">
+          <Link to="/tarifs" className="connect-button">
+            Gérer mon abonnement
+          </Link>
+          {(profile?.plan === 'pro' || profile?.plan === 'business') && (
+            <button type="button" className="connect-button" onClick={() => setShowBenefits((v) => !v)}>
+              {showBenefits ? 'Masquer les avantages' : 'Voir les avantages inclus'}
+            </button>
+          )}
+        </div>
+        {showBenefits &&
+          (() => {
+            const plans = PRICING_PLANS[lang] ?? PRICING_PLANS.fr
+            const currentPlanData = plans.find((p) => p.id === profile?.plan)
+            return currentPlanData ? (
+              <ul className="pricing-features settings-plan-features">
+                {currentPlanData.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+              </ul>
+            ) : null
+          })()}
+      </section>
+
+      <section className="settings-section">
+        <h3>Restaurer mes achats</h3>
+        <p className="dashboard-note">
+          Si vous venez d'activer un paiement et que votre plan ne s'affiche pas encore correctement, revérifiez
+          votre statut réel.
+        </p>
+        <button type="button" className="connect-button" onClick={handleRestorePurchases} disabled={restoring}>
+          {restoring ? 'Vérification…' : 'Restaurer mes achats'}
+        </button>
+        {restoreMessage && <p className="security-alert warning">{restoreMessage}</p>}
+      </section>
+
       <section className="settings-section" id="mon-utilisation">
         <h3>Mon utilisation</h3>
         <UsageWidget />
@@ -278,6 +380,77 @@ export default function Parametres() {
           {voices.map((v) => (
             <option key={v.name} value={v.name}>
               {v.name} ({v.lang})
+            </option>
+          ))}
+        </select>
+      </section>
+
+      <section className="settings-section">
+        <h3>Thème</h3>
+        <div className="theme-choice">
+          <button type="button" className="active">
+            🌙 Sombre
+          </button>
+          <button type="button" disabled title="Bientôt disponible">
+            ☀️ Clair (bientôt)
+          </button>
+        </div>
+        <p className="dashboard-note">
+          Le thème clair demande une adaptation complète des couleurs sur tout le site pour rester lisible et
+          fidèle à l'identité violette — pas encore fait proprement, pour ne rien casser en attendant.
+        </p>
+      </section>
+
+      <section className="settings-section">
+        <h3>Couleur d'accentuation</h3>
+        <div className="accent-swatches">
+          {ACCENT_SWATCHES.map((swatch) => (
+            <button
+              key={swatch.id}
+              type="button"
+              className={`accent-swatch${accentColor === swatch.id ? ' active' : ''}`}
+              style={{ background: swatch.color }}
+              onClick={() => handleAccentChange(swatch.id)}
+              aria-label={swatch.label}
+              title={swatch.label}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <h3>Notifications</h3>
+        <label className="memory-toggle-row">
+          <span
+            className={`toggle-switch ${notifEmails ? 'on' : ''}`}
+            onClick={() => handleNotifToggle('notif_emails', notifEmails, setNotifEmails)}
+          >
+            <span className="toggle-knob" />
+          </span>
+          <span>Recevoir des emails d'ASSISTFLOW (nouveautés, offres)</span>
+        </label>
+        <label className="memory-toggle-row">
+          <span
+            className={`toggle-switch ${notifBassilAlerts ? 'on' : ''}`}
+            onClick={() => handleNotifToggle('notif_bassil_alerts', notifBassilAlerts, setNotifBassilAlerts)}
+          >
+            <span className="toggle-knob" />
+          </span>
+          <span>Alertes de sécurité BASSIL</span>
+        </label>
+        <p className="dashboard-note">Fortement recommandé de ne pas désactiver les alertes de sécurité BASSIL.</p>
+      </section>
+
+      <section className="settings-section">
+        <h3>Mon âge</h3>
+        <p className="dashboard-note">
+          Permet à LUNA d'adapter son langage et de rester prudente sur les sujets sensibles. Jamais partagé
+          publiquement.
+        </p>
+        <select value={ageRange} onChange={(e) => handleAgeChange(e.target.value)}>
+          {AGE_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>

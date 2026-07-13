@@ -22,6 +22,31 @@ export default function AppLayout() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState(false)
 
+  // Couleur d'accentuation (Paramètres) : appliquée dès le montage depuis localStorage (évite
+  // un flash violet avant le chargement du profil), puis reconciliée avec user_settings —
+  // utile si le choix a été fait sur un autre appareil. Jamais posée sur les pages publiques,
+  // seulement ici (coquille commune à toutes les pages internes).
+  useEffect(() => {
+    document.documentElement.dataset.accent = localStorage.getItem('assistflow_accent') ?? 'purple'
+    return () => {
+      delete document.documentElement.dataset.accent
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!session?.user?.id) return
+    supabase
+      .from('user_settings')
+      .select('accent_color')
+      .eq('user_id', session.user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        const accent = data?.accent_color ?? 'purple'
+        document.documentElement.dataset.accent = accent
+        localStorage.setItem('assistflow_accent', accent)
+      })
+  }, [session?.user?.id])
+
   useEffect(() => {
     if (loading) return
     if (!session) {

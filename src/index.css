@@ -20,6 +20,30 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Couleur d'accentuation (Paramètres) : ne redéfinit QUE ces 3 variables qui pilotent boutons,
+   halos et bordures partout sur le site — le fond noir et la structure ne changent jamais. Posé
+   sur <html data-accent="..."> par AppLayout, jamais sur les pages publiques. */
+[data-accent='blue'] {
+  --purple: #2f6fbe;
+  --purple-light: #5b9bef;
+  --purple-glow: rgba(47, 111, 190, 0.45);
+}
+[data-accent='pink'] {
+  --purple: #c2337e;
+  --purple-light: #ec6bb0;
+  --purple-glow: rgba(236, 107, 176, 0.45);
+}
+[data-accent='emerald'] {
+  --purple: #0f9d68;
+  --purple-light: #34d399;
+  --purple-glow: rgba(52, 211, 153, 0.45);
+}
+[data-accent='gold'] {
+  --purple: #b8860b;
+  --purple-light: #e6c35c;
+  --purple-glow: rgba(230, 195, 92, 0.45);
+}
+
 * {
   box-sizing: border-box;
 }

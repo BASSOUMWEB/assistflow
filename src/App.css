@@ -2204,10 +2204,75 @@
   border-color: var(--purple-light);
 }
 
+.plan-badge.plan-starter,
 .plan-badge.plan-pro,
 .plan-badge.plan-business {
   background: linear-gradient(135deg, var(--purple), var(--purple-light));
   border-color: transparent;
+}
+
+.plan-current-row {
+  margin-bottom: 0.75rem;
+}
+
+.settings-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.settings-plan-features {
+  margin-top: 0.75rem;
+}
+
+.theme-choice {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.theme-choice button {
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--white);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.theme-choice button.active {
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  border-color: transparent;
+}
+
+.theme-choice button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.accent-swatches {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.accent-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.accent-swatch:hover {
+  transform: scale(1.1);
+}
+
+.accent-swatch.active {
+  border-color: var(--white);
 }
 
 .usage-summary {
