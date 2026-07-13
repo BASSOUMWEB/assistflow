@@ -745,6 +745,7 @@ export default function Luna() {
                 <button
                   type="button"
                   onClick={() => {
+                    setAttachMenuOpen(false)
                     if (fileInputRef.current) fileInputRef.current.accept = 'image/jpeg,image/png,image/webp'
                     fileInputRef.current?.click()
                   }}
@@ -754,13 +755,20 @@ export default function Luna() {
                 <button
                   type="button"
                   onClick={() => {
+                    setAttachMenuOpen(false)
                     if (fileInputRef.current) fileInputRef.current.accept = 'application/pdf'
                     fileInputRef.current?.click()
                   }}
                 >
                   📄 {lang === 'en' ? 'Document (PDF)' : 'Document (PDF)'}
                 </button>
-                <button type="button" onClick={() => cameraInputRef.current?.click()}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAttachMenuOpen(false)
+                    cameraInputRef.current?.click()
+                  }}
+                >
                   🖼️ {lang === 'en' ? 'Take a photo' : 'Prendre une photo'}
                 </button>
               </div>

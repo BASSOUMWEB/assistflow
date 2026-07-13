@@ -2835,19 +2835,27 @@
 }
 
 .luna-attach-menu {
+  /* Centré sur le bouton (left:50% + translateX(-50%)) plutôt qu'aligné sur son bord gauche :
+     reste toujours juste au-dessus du 📎, quelle que soit sa position réelle sur l'écran, au
+     lieu de dépendre d'un simple left:0 qui pouvait donner l'impression d'un menu "collé au
+     bord" selon où se trouve le bouton dans la barre. width:max-content + max-width : épouse
+     le texte des options au lieu d'un cadre large fixe, tout en ne débordant jamais l'écran
+     sur mobile (calc(100vw - 2rem) en filet de sécurité). */
   position: absolute;
-  bottom: calc(100% + 0.6rem);
-  left: 0;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  min-width: 220px;
-  padding: 0.4rem;
-  background: rgba(10, 8, 30, 0.97);
-  border: 1px solid rgba(123, 47, 190, 0.4);
-  border-radius: 14px;
-  backdrop-filter: blur(20px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  gap: 0.15rem;
+  width: max-content;
+  max-width: min(200px, calc(100vw - 2rem));
+  padding: 0.35rem;
+  background: rgba(14, 10, 26, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   z-index: 60;
 }
 
@@ -2856,12 +2864,15 @@
   border: none;
   color: var(--white);
   text-align: left;
-  padding: 0.6rem 0.7rem;
+  padding: 0.55rem 0.6rem;
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-family: var(--font-serif);
   cursor: pointer;
-  white-space: nowrap;
+  /* Pas de nowrap : la largeur du menu épouse le texte (max 200px), les libellés les plus
+     longs passent proprement sur 2 lignes plutôt que de forcer un cadre plus large. */
+  white-space: normal;
+  line-height: 1.3;
 }
 
 .luna-attach-menu button:hover {
