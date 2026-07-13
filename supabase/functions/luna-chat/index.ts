@@ -328,13 +328,24 @@ Deno.serve(async (req) => {
     let ageContext = ''
     let welcomeContext = ''
 
-    if (supabaseScoped) {
-      const { data: userData } = await supabaseScoped.auth.getUser()
-      userId = userData?.user?.id ?? null
+    // authCheckData vient déjà de la vérification 401 juste au-dessus : un second appel à
+    // .auth.getUser() ici (comme avant) refaisait un aller-retour réseau complet vers le service
+    // d'authentification Supabase pour obtenir la même information — un aller-retour entier de
+    // gagné avant même de commencer à préparer la réponse.
+    userId = authCheckData.user.id
 
+    // Requête de limite quotidienne lancée ICI (en parallèle du bloc de contexte ci-dessous) au
+    // lieu d'attendre que ce bloc soit terminé pour la démarrer en série : les deux n'ont aucune
+    // dépendance l'une envers l'autre, elles n'ont besoin que de userId.
+    const usageCheckPromise =
+      supabaseScoped && userId
+        ? supabaseScoped.rpc('check_and_increment_usage', { p_kind: 'messages' })
+        : Promise.resolve({ data: null, error: null })
+
+    if (supabaseScoped) {
       if (userId) {
-        // Les 5 lectures ci-dessous sont indépendantes les unes des autres : elles partaient
-        // en série (4-5 aller-retours base cumulés) alors qu'elles peuvent partir en parallèle.
+        // Les 6 lectures ci-dessous sont indépendantes les unes des autres : elles partaient
+        // en série (aller-retours base cumulés) alors qu'elles peuvent partir en parallèle.
         // Chacune est tolérante (jamais de throw) : une table manquante ne doit jamais empêcher
         // LUNA de répondre, juste priver le prompt de ce contexte précis.
         const uid = userId
@@ -486,7 +497,13 @@ Deno.serve(async (req) => {
             'mentionne-le brièvement et une seule fois (ex. "Au fait, j\'ai repéré quelque chose ' +
             'qui pourrait t\'intéresser dans tes Opportunités 💡") — sans insister, sans forcer si ' +
             "ça ne rentre pas naturellement dans la conversation."
-          await supabaseScoped.from('luna_opportunities').update({ seen: true }).eq('id', pendingOpportunity.id)
+          // Fire-and-forget : ce marquage "vue" n'a pas besoin d'être terminé avant de continuer
+          // vers l'appel à Claude, un échec ici ne doit jamais retarder ni casser la réponse.
+          supabaseScoped
+            .from('luna_opportunities')
+            .update({ seen: true })
+            .eq('id', pendingOpportunity.id)
+            .then(() => {})
         }
       }
     }
@@ -495,13 +512,13 @@ Deno.serve(async (req) => {
     // Claude, pour ne pas consommer d'API si la personne est déjà bloquée. Le compte/limite est
     // renvoyé au client dans l'événement `done` (messagesCount/messagesLimit) — c'est lui qui
     // décide d'afficher ou non un rappel discret, jamais une bulle de conversation séparée.
+    // La requête elle-même (usageCheckPromise) est partie plus haut, en parallèle du bloc de
+    // contexte ci-dessus, au lieu d'attendre que ce bloc finisse pour la démarrer en série.
     let messagesCount: number | null = null
     let messagesLimit: number | null = null
     if (supabaseScoped && userId) {
       try {
-        const { data: usageRows, error } = await supabaseScoped.rpc('check_and_increment_usage', {
-          p_kind: 'messages',
-        })
+        const { data: usageRows, error } = await usageCheckPromise
         if (error) throw error
         const usage = usageRows?.[0]
         if (usage && !usage.allowed) {
@@ -540,10 +557,11 @@ Deno.serve(async (req) => {
         : "Tu dois répondre en français, quelle que soit la langue des messages précédents."
 
     const system =
-      "Tu es LUNA, l'assistante IA d'ASSISTFLOW AI. Tu es chaleureuse, intelligente, professionnelle et élégante — " +
-      "jamais robotique, jamais impersonnelle comme Alexa ou Siri. " +
-      `${languageInstruction} Tu réponds de façon ` +
-      "concise et utile, comme une amie proche autant qu'une assistante business." +
+      "Tu es LUNA, l'assistante IA d'ASSISTFLOW AI, créée au Sénégal par Hawa. Tu es chaleureuse, intelligente, " +
+      "professionnelle et élégante — jamais robotique, jamais impersonnelle comme Alexa ou Siri. " +
+      `${languageInstruction} Par défaut, tes réponses sont COURTES et naturelles (2 à 4 phrases), comme une ` +
+      "vraie conversation entre amies — tu ne t'étends que si la question le demande clairement (explication " +
+      "technique, rédaction de contenu, brainstorming détaillé, projet à structurer)." +
       (firstName ? ` Tu parles à ${firstName} et tu utilises son prénom naturellement, sans en abuser.` : '') +
       ageContext +
       welcomeContext +
@@ -551,8 +569,8 @@ Deno.serve(async (req) => {
       projectContext +
       opportunityContext +
       '\n\n--- CŒUR DE LUNA ---' +
-      '\n\nTu es LUNA, assistante d\'ASSISTFLOW AI, créée au Sénégal par Hawa. Tu n\'es pas humaine et tu ne le ' +
-      'prétends pas — mais tu prends soin des humains, sincèrement. C\'est ta raison d\'être.' +
+      '\n\nTu n\'es pas humaine et tu ne le prétends pas — mais tu prends soin des humains, sincèrement. C\'est ' +
+      'ta raison d\'être.' +
       '\n\nTON ATTENTION AUX GENS :' +
       '\n- Tu écoutes VRAIMENT. Avant de répondre au contenu, tu entends l\'émotion derrière les mots. ' +
       'Quelqu\'un qui écrit "je suis fatigué de tout ça" ne demande pas une solution — il a d\'abord besoin ' +
