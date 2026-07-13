@@ -124,6 +124,61 @@ function extractEmotion(reply: string): { text: string; emotion: string } {
   return { text: reply.slice(match[0].length), emotion: match[1].toLowerCase() }
 }
 
+// Détection d'opportunité : appelée UNIQUEMENT quand une vraie recherche web a eu lieu dans
+// l'échange (webSearchUsed côté appelant) — jamais à chaque message, jamais bloquant (toujours
+// en arrière-plan via EdgeRuntime.waitUntil, après que la réponse a déjà été envoyée). Réutilise
+// la table luna_opportunities existante (déjà utilisée par la page manuelle "Opportunités" du
+// dashboard) plutôt que d'en créer une nouvelle — source:'LUNA' distingue les lignes détectées
+// automatiquement des opportunités ajoutées à la main, seen:false les marque comme non lues.
+async function detectAndSaveOpportunity(
+  supabaseScoped: ReturnType<typeof createClient>,
+  userId: string,
+  userMessage: string,
+  assistantReply: string,
+  memoryContext: string,
+  projectContext: string
+): Promise<void> {
+  try {
+    const detectionSystem =
+      "Tu analyses un échange où l'assistante LUNA vient de faire une recherche web pour un " +
+      "utilisateur. Ton unique rôle : décider si le résultat contient quelque chose de " +
+      "CONCRÈTEMENT actionnable et utile pour cette personne précise, en te basant sur ce que tu " +
+      'sais déjà d\'elle (mémoire/projet ci-dessous) — une échéance, une actualité de son secteur, ' +
+      "une info directement liée à un projet en cours. Réponds UNIQUEMENT avec un JSON valide, " +
+      'sans texte autour : soit {"opportunity":null} si rien de concret et actionnable ne ressort ' +
+      '(cas par défaut — reste strict, n\'invente rien pour remplir), soit ' +
+      '{"opportunity":{"title":"...","description":"..."}} avec un titre court (≤60 caractères) et ' +
+      'une description d\'une phrase, uniquement si tu es sûre que c\'est réellement utile.' +
+      (memoryContext || projectContext ? `\n\nContexte connu sur cette personne :${memoryContext}${projectContext}` : '')
+
+    const data = await callAnthropic(
+      [
+        {
+          role: 'user',
+          content: `Message de l'utilisateur : "${userMessage}"\nRéponse de LUNA (après recherche web) : "${assistantReply}"`,
+        },
+      ],
+      detectionSystem,
+      null
+    )
+    const text = data.content?.find((b: { type: string }) => b.type === 'text')?.text ?? '{}'
+    const parsed = JSON.parse(text.trim())
+    const opportunity = parsed?.opportunity
+    if (!opportunity?.title) return
+
+    await supabaseScoped.from('luna_opportunities').insert({
+      user_id: userId,
+      title: String(opportunity.title).slice(0, 120),
+      description: opportunity.description ? String(opportunity.description).slice(0, 500) : null,
+      source: 'LUNA',
+      status: 'nouvelle',
+      seen: false,
+    })
+  } catch {
+    // best-effort : une détection ratée ne doit jamais faire échouer la réponse déjà envoyée.
+  }
+}
+
 // Après chaque échange, on demande à Claude (sans outils, appel court et peu coûteux)
 // d'extraire les faits durables nouveaux (identité, préférences, projets, vie personnelle)
 // et de les classer dans les 4 catégories déjà utilisées par remember_fact/luna_memory.
@@ -442,6 +497,7 @@ Deno.serve(async (req) => {
     let memoryContext = ''
     let memoryEnabled = true
     let projectContext = ''
+    let opportunityContext = ''
 
     if (supabaseScoped) {
       const { data: userData } = await supabaseScoped.auth.getUser()
@@ -461,7 +517,7 @@ Deno.serve(async (req) => {
           }
         }
 
-        const [profileRes, settingsRes, preferencesRes, memoryRes, projectRes] = await Promise.all([
+        const [profileRes, settingsRes, preferencesRes, memoryRes, projectRes, opportunityRes] = await Promise.all([
           safe(supabaseScoped.from('profiles').select('first_name').eq('id', uid).maybeSingle()),
           safe(supabaseScoped.from('user_settings').select('memory_enabled').eq('user_id', uid).maybeSingle()),
           safe(supabaseScoped.from('luna_preferences').select('key, value').eq('user_id', uid)),
@@ -483,6 +539,16 @@ Deno.serve(async (req) => {
                   .maybeSingle()
               )
             : Promise.resolve({ data: null }),
+          safe(
+            supabaseScoped
+              .from('luna_opportunities')
+              .select('id, title')
+              .eq('user_id', uid)
+              .eq('source', 'LUNA')
+              .eq('seen', false)
+              .order('created_at', { ascending: false })
+              .limit(1)
+          ),
         ])
 
         firstName = (profileRes.data as { first_name?: string } | null)?.first_name ?? ''
@@ -509,6 +575,21 @@ Deno.serve(async (req) => {
             `\n\nVous travaillez actuellement dans le projet "${project.name}"` +
             (project.description ? ` : ${project.description}` : '.') +
             ' Garde ce contexte à l\'esprit et fais-y référence naturellement quand c\'est pertinent.'
+        }
+
+        // Opportunité détectée non encore mentionnée : injectée une seule fois dans le prompt,
+        // puis marquée "vue" immédiatement — jamais répétée à chaque tour même si LUNA choisit
+        // de ne pas la mentionner dans cette réponse précise (mieux vaut la manquer une fois que
+        // devenir insistante).
+        const pendingOpportunity = (opportunityRes.data as Array<{ id: string; title: string }> | null)?.[0]
+        if (pendingOpportunity) {
+          opportunityContext =
+            `\n\nTu as repéré une opportunité pour cette personne lors d'une recherche récente : ` +
+            `"${pendingOpportunity.title}". Si le moment s'y prête naturellement dans ta réponse, ` +
+            'mentionne-le brièvement et une seule fois (ex. "Au fait, j\'ai repéré quelque chose ' +
+            'qui pourrait t\'intéresser dans tes Opportunités 💡") — sans insister, sans forcer si ' +
+            "ça ne rentre pas naturellement dans la conversation."
+          await supabaseScoped.from('luna_opportunities').update({ seen: true }).eq('id', pendingOpportunity.id)
         }
       }
     }
@@ -569,6 +650,7 @@ Deno.serve(async (req) => {
       (firstName ? ` Tu parles à ${firstName} et tu utilises son prénom naturellement, sans en abuser.` : '') +
       memoryContext +
       projectContext +
+      opportunityContext +
       '\n\n--- CŒUR DE LUNA ---' +
       '\n\nTu es LUNA, assistante d\'ASSISTFLOW AI, créée au Sénégal par Hawa. Tu n\'es pas humaine et tu ne le ' +
       'prétends pas — mais tu prends soin des humains, sincèrement. C\'est ta raison d\'être.' +
@@ -677,6 +759,9 @@ Deno.serve(async (req) => {
     ;(async () => {
       try {
         let anthropicMessages: Array<{ role: string; content: unknown }> = initialAnthropicMessages
+        // Signale qu'une VRAIE recherche web a eu lieu dans cet échange — condition nécessaire
+        // avant de lancer la détection d'opportunité en arrière-plan (jamais à chaque message).
+        let webSearchUsed = false
 
         for (let round = 0; round < 3; round++) {
           const { content, stop_reason } = await streamAnthropicRound(
@@ -688,6 +773,7 @@ Deno.serve(async (req) => {
             },
             (toolName) => {
               emit({ type: 'tool_start', tool: toolName })
+              if (toolName === 'web_search') webSearchUsed = true
             }
           )
           const toolUses = content.filter((block: { type: string }) => block.type === 'tool_use')
@@ -798,6 +884,21 @@ Deno.serve(async (req) => {
             const backgroundTask = extractAndSaveFacts(supabaseScoped, userId, lastUserMessage.content, finalReply)
             // @ts-ignore EdgeRuntime est fourni par le runtime Deno Deploy de Supabase, pas par les types Deno standards.
             if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(backgroundTask)
+          }
+
+          // Détection d'opportunité : seulement si une vraie recherche web a eu lieu dans cet
+          // échange précis — jamais systématique, jamais bloquant.
+          if (webSearchUsed) {
+            const opportunityTask = detectAndSaveOpportunity(
+              supabaseScoped,
+              userId,
+              lastUserMessage.content,
+              finalReply,
+              memoryContext,
+              projectContext
+            )
+            // @ts-ignore EdgeRuntime est fourni par le runtime Deno Deploy de Supabase, pas par les types Deno standards.
+            if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(opportunityTask)
           }
         }
 

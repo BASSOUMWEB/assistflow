@@ -39,11 +39,24 @@ export default function Opportunities() {
       ) : (
         <ul className="item-list">
           {items.map((opportunity) => (
-            <li key={opportunity.id}>
+            <li key={opportunity.id} className={opportunity.seen === false ? 'unseen' : ''}>
               <span>
-                <strong>{opportunity.title}</strong> {opportunity.source ? `· ${opportunity.source}` : ''}
+                {opportunity.source === 'LUNA' && <span title="Détectée par LUNA">💡 </span>}
+                <strong>{opportunity.title}</strong>{' '}
+                {opportunity.source && opportunity.source !== 'LUNA' ? `· ${opportunity.source}` : ''}
                 {opportunity.description ? <em> — {opportunity.description}</em> : null}
               </span>
+              {opportunity.seen === false && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await updateItem(opportunity.id, { seen: true })
+                    window.dispatchEvent(new Event('luna-opportunities-updated'))
+                  }}
+                >
+                  Marqué comme lu
+                </button>
+              )}
               <select
                 value={opportunity.status}
                 onChange={(e) => updateItem(opportunity.id, { status: e.target.value })}

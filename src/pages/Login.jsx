@@ -8,6 +8,7 @@ import LegalFooter from '../components/layout/LegalFooter'
 // import WhatsAppButton from '../components/ui/WhatsAppButton'
 import SSLBadge from '../components/ui/SSLBadge'
 import { useAuthStore } from '../store/authStore'
+import { useBassilToastStore } from '../store/bassilToastStore'
 import { useLunaVoice } from '../hooks/useLunaVoice'
 import { useLanguage } from '../i18n/LanguageContext'
 import { validateEmail } from '../utils/validation'
@@ -38,6 +39,7 @@ export default function Login() {
   const lockUntil = useAuthStore((s) => s.lockUntil)
   const attemptsRemaining = useAuthStore((s) => s.attemptsRemaining)
   const { speak } = useLunaVoice()
+  const showBassilToast = useBassilToastStore((s) => s.showBassilToast)
   const { t } = useLanguage()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -68,7 +70,19 @@ export default function Login() {
     setLoading(true)
     const { error: signInError } = await signIn({ email, password })
     setLoading(false)
-    if (!signInError) navigate('/luna')
+    if (!signInError) {
+      showBassilToast('Nouvelle connexion détectée et vérifiée.', 'info')
+      navigate('/luna')
+      return
+    }
+    // Le verrouillage (3 tentatives échouées) est déjà géré par BASSIL côté base
+    // (check_login_lockout/record_login_attempt). Deux formes d'erreur possibles selon que le
+    // compte était DÉJÀ bloqué (error.locked) ou vient de l'être à l'instant (auth.lockUntil
+    // mis à jour par le store mais l'erreur brute de Supabase n'a pas de champ .locked) — on lit
+    // l'état frais du store plutôt que de ne tester qu'une des deux formes.
+    if (signInError?.locked || useAuthStore.getState().lockUntil) {
+      showBassilToast('Activité inhabituelle détectée. Compte protégé temporairement.', 'alert')
+    }
   }
 
   return (

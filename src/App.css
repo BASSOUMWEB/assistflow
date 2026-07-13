@@ -373,6 +373,25 @@
   background: rgba(155, 89, 182, 0.18);
 }
 
+.app-sidebar-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 0.4rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  color: var(--white);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.item-list li.unseen {
+  border-left: 2px solid var(--purple-light);
+}
+
 .app-sidebar-footer {
   display: flex;
   flex-direction: column;
@@ -2802,6 +2821,76 @@
 }
 
 /* ---------- BASSIL, guide flottant du site ---------- */
+/* ---------- Notification de sécurité BASSIL (toast) ---------- */
+.bassil-toast {
+  position: fixed;
+  top: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: min(420px, calc(100vw - 2rem));
+  padding: 0.85rem 1.1rem;
+  border-radius: 16px;
+  background: rgba(14, 8, 26, 0.92);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  animation: bassil-toast-in 0.35s ease;
+  border: 1px solid rgba(123, 47, 190, 0.5);
+}
+
+.bassil-toast-alert {
+  border-color: rgba(230, 140, 60, 0.6);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(230, 140, 60, 0.25);
+}
+
+@keyframes bassil-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.bassil-toast-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(123, 47, 190, 0.5);
+}
+
+.bassil-toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.bassil-toast-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--purple-light);
+}
+
+.bassil-toast-alert .bassil-toast-title {
+  color: rgb(230, 160, 90);
+}
+
+.bassil-toast-message {
+  font-size: 0.85rem;
+  color: var(--white);
+  opacity: 0.9;
+  line-height: 1.35;
+}
+
 .bassil-guide-fab {
   position: fixed;
   right: 1.5rem;

@@ -33,6 +33,7 @@ export default function AppSidebar() {
   const [projectName, setProjectName] = useState('')
   const [creatingProject, setCreatingProject] = useState(false)
   const [showProjectForm, setShowProjectForm] = useState(false)
+  const [unseenOpportunities, setUnseenOpportunities] = useState(0)
 
   const loadChats = () => {
     supabase
@@ -55,14 +56,29 @@ export default function AppSidebar() {
       .then(({ data }) => setProjects(data ?? []))
   }
 
+  // Petite pastille de notification sur "Opportunités" — nombre d'opportunités détectées par
+  // LUNA pas encore consultées (source='LUNA', seen=false). Rafraîchie via un événement DOM
+  // léger, même schéma que l'historique/les projets, pour rester à jour sans store partagé.
+  const loadUnseenOpportunities = () => {
+    supabase
+      .from('luna_opportunities')
+      .select('id', { count: 'exact', head: true })
+      .eq('source', 'LUNA')
+      .eq('seen', false)
+      .then(({ count }) => setUnseenOpportunities(count ?? 0))
+  }
+
   useEffect(() => {
     loadChats()
     loadProjects()
+    loadUnseenOpportunities()
     window.addEventListener('luna-chats-updated', loadChats)
     window.addEventListener('luna-projects-updated', loadProjects)
+    window.addEventListener('luna-opportunities-updated', loadUnseenOpportunities)
     return () => {
       window.removeEventListener('luna-chats-updated', loadChats)
       window.removeEventListener('luna-projects-updated', loadProjects)
+      window.removeEventListener('luna-opportunities-updated', loadUnseenOpportunities)
     }
   }, [])
 
@@ -240,6 +256,9 @@ export default function AppSidebar() {
               {TOOLS.map((item) => (
                 <NavLink key={item.to} to={item.to} className={({ isActive }) => (isActive ? 'active' : '')}>
                   {item.icon} {item.label}
+                  {item.to === '/dashboard/opportunites' && unseenOpportunities > 0 && (
+                    <span className="app-sidebar-badge">{unseenOpportunities}</span>
+                  )}
                 </NavLink>
               ))}
             </nav>

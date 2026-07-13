@@ -7,6 +7,7 @@ import { useWakeWord } from '../hooks/useWakeWord'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSEO } from '../hooks/useSEO'
 import { dashboardGreeting } from '../utils/greeting'
+import { useBassilToastStore } from '../store/bassilToastStore'
 
 function autoTitle(text) {
   const trimmed = text.trim().replace(/\s+/g, ' ')
@@ -71,6 +72,7 @@ export default function Luna() {
   const loading = useAuthStore((s) => s.loading)
   const profile = useAuthStore((s) => s.profile)
   const { speak, speaking } = useLunaVoice()
+  const showBassilToast = useBassilToastStore((s) => s.showBassilToast)
   const { lang, t } = useLanguage()
 
   // Le contexte de conversation (quel chat, quel projet) vit dans l'URL — c'est le menu
@@ -526,6 +528,7 @@ export default function Luna() {
       speak(fullText)
     } catch (err) {
       console.error('[LUNA send] échec :', err)
+      showBassilToast('Un problème technique est en cours de résolution.', 'alert')
       const fallback = t('luna_error_fallback')
       setMessages((prev) => {
         const copy = [...prev]

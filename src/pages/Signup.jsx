@@ -8,6 +8,7 @@ import LegalFooter from '../components/layout/LegalFooter'
 // import WhatsAppButton from '../components/ui/WhatsAppButton'
 import SSLBadge from '../components/ui/SSLBadge'
 import { useAuthStore } from '../store/authStore'
+import { useBassilToastStore } from '../store/bassilToastStore'
 import { useLanguage } from '../i18n/LanguageContext'
 import { validateEmail, validatePassword } from '../utils/validation'
 
@@ -15,6 +16,7 @@ export default function Signup() {
   const navigate = useNavigate()
   const signUp = useAuthStore((s) => s.signUp)
   const error = useAuthStore((s) => s.error)
+  const showBassilToast = useBassilToastStore((s) => s.showBassilToast)
   const { t } = useLanguage()
   const [firstName, setFirstName] = useState('')
   const [email, setEmail] = useState('')
@@ -43,6 +45,7 @@ export default function Signup() {
     setLoading(false)
     if (signUpError) return
     if (data?.session) {
+      showBassilToast('Votre compte est maintenant sécurisé et surveillé.', 'info')
       navigate('/luna')
     } else {
       // La confirmation d'email est activée sur ce projet Supabase : pas de session tant

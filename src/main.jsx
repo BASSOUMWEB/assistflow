@@ -39,6 +39,7 @@ import Notes from './pages/dashboard/Notes.jsx'
 import Opportunities from './pages/dashboard/Opportunities.jsx'
 import Parametres from './pages/dashboard/Parametres.jsx'
 import BassilGuide from './components/ui/BassilGuide.jsx'
+import BassilToast from './components/ui/BassilToast.jsx'
 import ErrorBoundary from './components/layout/ErrorBoundary.jsx'
 import { useAuthStore } from './store/authStore'
 
@@ -53,6 +54,7 @@ function Root() {
     <LanguageProvider>
       <RouteLoadingScreen />
       <BassilGuide />
+      <BassilToast />
       <ErrorBoundary>
       <Routes>
         <Route path="/" element={<App />} />
