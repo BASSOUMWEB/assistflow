@@ -8,7 +8,14 @@ const LanguageContext = createContext(null)
 function detectInitialLanguage() {
   const stored = localStorage.getItem('assistflow_lang')
   if (stored === 'fr' || stored === 'en') return stored
-  return navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'fr'
+  // Avant : on devinait 'en' dès que navigator.language commençait par "en" — beaucoup
+  // d'ordinateurs au Sénégal (marché principal d'ASSISTFLOW) ont un système ou un navigateur
+  // configuré en anglais alors que la personne parle français. Cette valeur pilote aussi
+  // recognition.lang (useWakeWord.js) : un faux positif "en" faisait tenter de reconnaître de
+  // la parole française avec le moteur vocal anglais — texte reconnu faux/vide/incohérent,
+  // symptôme exact du bug micro remonté. Tant que la personne n'a jamais choisi explicitement
+  // (aucune valeur dans localStorage), on part sur le français par défaut.
+  return 'fr'
 }
 
 export function LanguageProvider({ children }) {
