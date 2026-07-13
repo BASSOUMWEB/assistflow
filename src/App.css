@@ -2906,9 +2906,16 @@
   animation: luna-add-menu-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.luna-add-menu-item {
+/* Spécificité .luna-add-menu .luna-add-menu-item (2 classes) volontairement plus élevée que
+   .luna-page-input button (1 classe + 1 élément) : sans ce scoping, la règle générique
+   .luna-page-input button (width/height fixes à 48px, border-radius:30px, justify-content:center
+   — pensée pour les boutons ronds ➤/🎙️ de la barre) l'emportait sur .luna-add-menu-item et
+   écrasait sa mise en page en un petit cercle, réduisant le libellé à quasiment 0px de large
+   (icône visible, texte invisible). */
+.luna-add-menu .luna-add-menu-item {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 0.75rem;
   width: 100%;
   height: 44px;
@@ -2923,16 +2930,16 @@
   cursor: pointer;
   padding: 0 0.75rem;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  text-overflow: clip;
   transition: background 0.15s ease;
 }
 
-.luna-add-menu-item:hover {
+.luna-add-menu .luna-add-menu-item:hover {
   background: rgba(123, 47, 190, 0.28);
 }
 
-.luna-add-menu-item:active {
+.luna-add-menu .luna-add-menu-item:active {
   background: rgba(123, 47, 190, 0.4);
   transition: background 0.05s ease;
 }
@@ -2942,13 +2949,18 @@
   width: 1.5rem;
   font-size: 1.1rem;
   text-align: center;
+  line-height: 1;
 }
 
+/* Pas d'overflow:hidden / text-overflow:ellipsis ici : le libellé doit toujours rester visible
+   en entier (menu large de 300-340px, textes courts) plutôt que d'être tronqué ou masqué. */
 .luna-add-menu-label {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  color: var(--white);
+  line-height: 1.2;
 }
 
 .luna-attachment-preview {
