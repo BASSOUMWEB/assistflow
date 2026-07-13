@@ -45,8 +45,12 @@ export default function BassilGuide() {
       const { data, error } = await supabase.functions.invoke('bassil-chat', { body: requestBody })
       if (error) throw error
       setMessages([...nextMessages, { role: 'assistant', content: data.reply }])
-    } catch {
-      setMessages([...nextMessages, { role: 'assistant', content: FALLBACK[lang] }])
+    } catch (err) {
+      // Erreur réelle toujours loguée (jamais juste avalée) — en dev, affichée aussi dans la
+      // bulle elle-même pour ne pas avoir à ouvrir la console à chaque test.
+      console.error('[BASSIL] échec de l’appel à bassil-chat :', err)
+      const detail = import.meta.env.DEV ? ` (debug: ${err?.message ?? err?.name ?? String(err)})` : ''
+      setMessages([...nextMessages, { role: 'assistant', content: `${FALLBACK[lang]}${detail}` }])
     } finally {
       setSending(false)
     }
