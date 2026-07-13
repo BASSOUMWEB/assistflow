@@ -750,7 +750,17 @@ export default function Luna() {
                     fileInputRef.current?.click()
                   }}
                 >
-                  📷 {lang === 'en' ? 'Photo or screenshot' : 'Photo ou capture d’écran'}
+                  📷 {lang === 'en' ? 'Photo' : 'Photo'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAttachMenuOpen(false)
+                    if (fileInputRef.current) fileInputRef.current.accept = 'image/jpeg,image/png,image/webp'
+                    fileInputRef.current?.click()
+                  }}
+                >
+                  📸 {lang === 'en' ? 'Screenshot' : "Capture d'écran"}
                 </button>
                 <button
                   type="button"

@@ -304,7 +304,13 @@ export function useWakeWord({
     const recognition = recognitionRef.current
     if (!recognition) return false
     try {
-      recognition.continuous = false
+      // continuous:false (avant) faisait terminer la reconnaissance dès la première pause
+      // naturelle dans la phrase (comportement connu des moteurs Web Speech en mode "single
+      // utterance") — texte coupé avant la fin, bien avant les 5s du minuteur de silence déjà
+      // prévu pour détecter la vraie fin de la phrase (armSilenceTimer). continuous:true laisse
+      // le moteur continuer d'écouter à travers ces pauses ; c'est le minuteur (ou le clic pour
+      // arrêter) qui décide de la fin, pas le moteur lui-même.
+      recognition.continuous = true
       recognition.interimResults = true
       modeRef.current = 'manual'
       recognition.start()

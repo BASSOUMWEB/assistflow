@@ -2305,11 +2305,17 @@
   /* flex:1 + min-width:0 : sans ça, en tant qu'élément flex du rang .app-layout (à côté de la
      sidebar), cette page ne réclamait pas automatiquement le reste de la largeur disponible —
      une des causes de "LUNA n'est pas réellement au centre" / espace mal réparti. */
+  /* overflow:hidden (avant) coupait net tout ce qui dépassait la hauteur du viewport — quand
+     l'aperçu de pièce jointe ajoutait une ligne, le bouton Envoyer (dans la barre sticky en bas)
+     pouvait se retrouver hors-champ, invisible, sans aucun moyen d'y accéder. overflow-y:auto
+     permet de défiler jusqu'à lui (et .luna-page-input, sticky, reste collé en bas de CE
+     conteneur) ; overflow-x reste hidden pour ne pas réintroduire de débordement horizontal. */
   position: relative;
   flex: 1;
   min-width: 0;
   min-height: 100svh;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   background: radial-gradient(ellipse at center, #14091f 0%, var(--black) 70%);
   display: flex;
   flex-direction: row;
