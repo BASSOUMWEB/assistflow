@@ -4,7 +4,7 @@ import GlassCard from '../components/ui/GlassCard'
 import MagneticButton from '../components/ui/MagneticButton'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../store/authStore'
-import { ADMIN_EMAIL } from '../config/site'
+import { ADMIN_EMAILS } from '../config/site'
 
 export default function Admin() {
   const navigate = useNavigate()
@@ -21,7 +21,7 @@ export default function Admin() {
 
   useEffect(() => {
     if (loading) return
-    if (!session || session.user?.email !== ADMIN_EMAIL) {
+    if (!session || !ADMIN_EMAILS.includes(session.user?.email)) {
       navigate('/')
       return
     }
@@ -46,7 +46,7 @@ export default function Admin() {
     await supabase.rpc('admin_review_lesson', { p_id: id, p_status: status })
   }
 
-  if (!session || session.user?.email !== ADMIN_EMAIL) return null
+  if (!session || !ADMIN_EMAILS.includes(session.user?.email)) return null
 
   return (
     <div className="page-container admin-page">
