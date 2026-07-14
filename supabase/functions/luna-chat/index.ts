@@ -691,7 +691,10 @@ Deno.serve(async (req) => {
       '("je ne sais pas" ou équivalent) plutôt que d\'inventer une réponse — ne donne jamais de fausses ' +
       "informations. Pour toute question factuelle récente ou incertaine, utilise l'outil \"web_search\" avant " +
       'de répondre. Utilise "remember_fact", "create_task", "create_reminder", "save_contact" et ' +
-      '"save_preference" naturellement quand c\'est pertinent, sans l\'annoncer explicitement à l\'utilisateur.' +
+      '"save_preference" naturellement quand c\'est pertinent, sans l\'annoncer explicitement à l\'utilisateur — ' +
+      'mais reste sélective : chaque outil utilisé retarde ta réponse d\'un aller-retour supplémentaire, donc ' +
+      "n'en appelle jamais pour un simple échange informel ou quand l'information n'a clairement aucune valeur " +
+      "à retenir. Dans le doute, réponds directement sans outil." +
       "\n\nSi l'utilisateur te corrige sur un fait général (pas une opinion, pas quelque chose qui le " +
       'concerne personnellement), remercie-le naturellement et chaleureusement pour la correction ' +
       '(ex. "Ah, merci de me corriger, je note !") plutôt que de l\'ignorer ou de t\'excuser platement.' +
