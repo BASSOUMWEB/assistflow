@@ -85,7 +85,7 @@ export default function Luna() {
   const session = useAuthStore((s) => s.session)
   const loading = useAuthStore((s) => s.loading)
   const profile = useAuthStore((s) => s.profile)
-  const { speak, speaking } = useLunaVoice()
+  const { speak, speaking, blocked: voiceBlocked, unlockAudio, retryUnlock } = useLunaVoice()
   const showBassilToast = useBassilToastStore((s) => s.showBassilToast)
   const { lang, t } = useLanguage()
 
@@ -288,6 +288,7 @@ export default function Luna() {
   })
 
   const toggleListening = () => {
+    unlockAudio()
     if (!micSupported || sending || handsFreeMode) return
     if (manualListening) {
       stopManual()
@@ -418,6 +419,11 @@ export default function Luna() {
   }, [messages])
 
   const send = async (text) => {
+    // Doit rester la toute première ligne, avant tout await : iOS n'autorise la synthèse vocale
+    // que si elle est amorcée de façon strictement synchrone dans la pile d'un geste utilisateur
+    // (clic sur Envoyer, suggestion, micro...) — un appel après le fetch arriverait toujours trop
+    // tard et resterait silencieux.
+    unlockAudio()
     const content = (text ?? input).trim()
     const currentAttachment = attachment
     // Preuve demandée : l'état exact au moment de chaque clic/soumission.
@@ -820,6 +826,11 @@ export default function Luna() {
           </p>
           {manualListening && liveTranscript && <p className="luna-live-transcript">{liveTranscript}</p>}
           {micError && <p className="field-error">{micError}</p>}
+          {voiceBlocked && (
+            <button type="button" className="luna-voice-unlock-button" onClick={retryUnlock}>
+              🔊 {lang === 'en' ? 'Enable voice' : 'Activer la voix'}
+            </button>
+          )}
           {!micSupported && (
             <p className="dashboard-note">
               {lang === 'en'

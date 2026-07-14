@@ -193,12 +193,26 @@ export default function AppSidebar() {
         ☰
       </button>
 
+      {/* Zone sombre cliquable derrière le menu sur mobile : le fermer en touchant en dehors,
+          comme n'importe quel menu latéral standard. Invisible et inactive sur grand écran
+          (voir CSS), où le menu reste ouvert en permanence à côté du contenu. */}
+      {open && <button type="button" className="app-sidebar-overlay" aria-label="Fermer le menu" onClick={() => setOpen(false)} />}
+
       <aside className={`app-sidebar ${open ? 'open' : 'closed'}`}>
-        <NavLink to="/luna" className="app-sidebar-logo">
+        <button
+          type="button"
+          className="app-sidebar-close"
+          onClick={() => setOpen(false)}
+          aria-label={lang === 'en' ? 'Close menu' : 'Fermer le menu'}
+        >
+          ✕
+        </button>
+
+        <NavLink to="/luna" className="app-sidebar-logo" onClick={closeOnMobile}>
           <img src="/logo.png" alt="ASSISTFLOW AI" />
         </NavLink>
 
-        <NavLink to="/luna" end className="app-sidebar-luna-link">
+        <NavLink to="/luna" end className="app-sidebar-luna-link" onClick={closeOnMobile}>
           ✦ {lang === 'en' ? 'Talk to LUNA' : 'Parler à LUNA'}
         </NavLink>
 
@@ -316,7 +330,12 @@ export default function AppSidebar() {
             </div>
             <nav className="app-sidebar-tools">
               {TOOLS.map((item) => (
-                <NavLink key={item.to} to={item.to} className={({ isActive }) => (isActive ? 'active' : '')}>
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) => (isActive ? 'active' : '')}
+                  onClick={closeOnMobile}
+                >
                   {item.icon} {item.label}
                   {item.to === '/dashboard/opportunites' && unseenOpportunities > 0 && (
                     <span className="app-sidebar-badge">{unseenOpportunities}</span>
@@ -329,7 +348,11 @@ export default function AppSidebar() {
 
         <div className="app-sidebar-footer">
           <div className="app-sidebar-footer-row">
-            <NavLink to="/dashboard/parametres" className={({ isActive }) => (isActive ? 'active' : '')}>
+            <NavLink
+              to="/dashboard/parametres"
+              className={({ isActive }) => (isActive ? 'active' : '')}
+              onClick={closeOnMobile}
+            >
               ⚙️ {t('dashboard_settings')}
             </NavLink>
             <span className={`plan-badge plan-${profile?.plan ?? 'free'}`}>{(profile?.plan ?? 'free').toUpperCase()}</span>

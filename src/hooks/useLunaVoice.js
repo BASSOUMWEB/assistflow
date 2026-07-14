@@ -28,8 +28,28 @@ function pickVoice(langPrefix, preferredName) {
 export function useLunaVoice() {
   const { lang } = useLanguage()
   const [speaking, setSpeaking] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const voiceRef = useRef(null)
+  const unlockedRef = useRef(false)
+  const lastTextRef = useRef('')
   const langPrefix = lang === 'en' ? 'en' : 'fr'
+
+  // iOS (Safari/Chrome) bloque toute lecture audio/voix qui ne part pas DIRECTEMENT d'un geste
+  // utilisateur synchrone — un speak() déclenché après un await (réponse de luna-chat) arrive
+  // toujours trop tard pour iOS, silencieusement. Un utterance vide/muet, appelé de façon
+  // synchrone au tout premier tap (voir Luna.jsx : envoi, tap sur l'avatar), "débloque" le moteur
+  // de synthèse vocale pour le reste de la session — appelé une seule fois (unlockedRef).
+  const unlockAudio = useCallback(() => {
+    if (unlockedRef.current || !window.speechSynthesis) return
+    unlockedRef.current = true
+    try {
+      const primer = new SpeechSynthesisUtterance(' ')
+      primer.volume = 0
+      window.speechSynthesis.speak(primer)
+    } catch {
+      // best-effort — si ça échoue, le watchdog de speakWithBrowser détectera le blocage.
+    }
+  }, [])
 
   useEffect(() => {
     if (!window.speechSynthesis) return
@@ -43,6 +63,7 @@ export function useLunaVoice() {
 
   const speakWithBrowser = useCallback(
     (text) => {
+      lastTextRef.current = text
       window.speechSynthesis.cancel()
 
       // Une chanson (system prompt : lignes séparées par des retours à la ligne) se lit
@@ -59,10 +80,20 @@ export function useLunaVoice() {
         utterance.pitch = 1.05
         utterance.rate = 0.95
         if (voiceRef.current) utterance.voice = voiceRef.current
-        utterance.onstart = () => setSpeaking(true)
+        let started = false
+        utterance.onstart = () => {
+          started = true
+          setSpeaking(true)
+          setBlocked(false)
+        }
         utterance.onend = () => setSpeaking(false)
         utterance.onerror = () => setSpeaking(false)
         window.speechSynthesis.speak(utterance)
+        // Garde-fou iOS : si l'utterance n'a jamais réellement démarré (bloquée silencieusement
+        // par la politique de lecture audio d'Apple), on le détecte et on propose de débloquer.
+        setTimeout(() => {
+          if (!started) setBlocked(true)
+        }, 1200)
         return
       }
 
@@ -116,5 +147,14 @@ export function useLunaVoice() {
     [speakWithBrowser, speakWithElevenLabs]
   )
 
-  return { speak, speaking }
+  // Bouton "🔊 Activer la voix" (affiché quand blocked===true) : redébloque et rejoue la
+  // dernière réponse plutôt que de laisser l'utilisateur sans aucun retour audio pour la suite.
+  const retryUnlock = useCallback(() => {
+    unlockedRef.current = false
+    unlockAudio()
+    setBlocked(false)
+    if (lastTextRef.current) speakWithBrowser(lastTextRef.current)
+  }, [unlockAudio, speakWithBrowser])
+
+  return { speak, speaking, blocked, unlockAudio, retryUnlock }
 }
