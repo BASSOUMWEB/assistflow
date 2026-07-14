@@ -15,6 +15,19 @@ function autoTitle(text) {
   return trimmed.length > 40 ? `${trimmed.slice(0, 40)}…` : trimmed
 }
 
+// LUNA commence toujours sa réponse par une étiquette [joie]/[calme]/[soutien]/[pro]... (voir le
+// prompt système de luna-chat) — jamais destinée à être vue ou entendue, seulement à catégoriser
+// le ton de la réponse. Le flux NDJSON envoie ce texte tel quel, tag inclus : sans ce nettoyage
+// client, "[joie] Attends..." s'affichait et se faisait lire à voix haute mot pour mot.
+// Retourne le texte nettoyé ; si le crochet fermant n'est pas encore arrivé (réponse encore en
+// cours de streaming), retourne '' pour ne pas flasher "[jo" une fraction de seconde à l'écran.
+function stripEmotionTag(text) {
+  const match = text.match(/^\[[a-zàâäéèêëïîôöùûüç]+\]\s*/i)
+  if (match) return text.slice(match[0].length)
+  if (/^\[[a-zàâäéèêëïîôöùûüç]*$/i.test(text) && text.length < 20) return ''
+  return text
+}
+
 const STARTER_SUGGESTIONS = {
   fr: ['Résume ma journée', 'Ajoute une tâche', 'Quel est mon programme ?', 'Raconte-moi une blague'],
   en: ['Summarize my day', 'Add a task', "What's on my schedule?", 'Tell me a joke'],
@@ -544,7 +557,7 @@ export default function Luna() {
           fullText += event.text
           setThinking(false)
           setActiveTool(null)
-          const textNow = fullText
+          const textNow = stripEmotionTag(fullText)
           setMessages((prev) => {
             const copy = [...prev]
             copy[assistantIndex] = { role: 'assistant', content: textNow }
@@ -592,7 +605,7 @@ export default function Luna() {
             setThinking(false)
             setMessages((prev) => {
               const copy = [...prev]
-              copy[assistantIndex] = { role: 'assistant', content: fullText }
+              copy[assistantIndex] = { role: 'assistant', content: stripEmotionTag(fullText) }
               return copy
             })
           }
@@ -612,7 +625,7 @@ export default function Luna() {
           const copy = [...prev]
           copy[assistantIndex] = {
             role: 'assistant',
-            content: fullText,
+            content: stripEmotionTag(fullText),
             cta: { to: '/tarifs', label: lang === 'en' ? 'See the Pro plan' : 'Voir le plan Pro' },
           }
           return copy
@@ -620,7 +633,7 @@ export default function Luna() {
       }
 
       voiceRequestedAtRef.current = performance.now()
-      speak(fullText)
+      speak(stripEmotionTag(fullText))
     } catch (err) {
       console.error('[LUNA send] échec :', err)
       showBassilToast('Un problème technique est en cours de résolution.', 'alert')

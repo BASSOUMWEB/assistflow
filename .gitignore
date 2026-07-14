@@ -30,3 +30,9 @@ supabase/.temp/
 *.njsproj
 *.sln
 *.sw?
+
+.vercel
+
+# Fichier local contenant une clé API en clair — ne doit jamais être commité. La clé doit être
+# tournée (régénérée) puis stockée uniquement via `supabase secrets set`, jamais dans un fichier.
+hawa cle.txt
