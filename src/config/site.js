@@ -45,4 +45,4 @@ export const LEGAL_INFO = {
 // WhatsApp reste visible mais désactivé plutôt que de pointer vers un faux numéro.
 export const WHATSAPP_NUMBER = null
 export const WHATSAPP_DEFAULT_MESSAGE = "Bonjour, j'ai besoin d'aide avec LUNA"
-export const ADMIN_EMAIL = 'assistflow@gmail.com'
+export const ADMIN_EMAIL = 'aiassistflow@gmail.com'
