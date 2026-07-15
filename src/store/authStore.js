@@ -35,19 +35,19 @@ export const useAuthStore = create((set, get) => ({
 
   signUp: async ({ email, password, firstName, mode }) => {
     set({ error: null })
-    const { data, error } = await supabase.auth.signUp({ email, password })
+    // La ligne profiles (first_name, mode, trial_ends_at) est créée par un trigger côté base
+    // (handle_new_user, sur auth.users) à partir de ces métadonnées — jamais insérée ici côté
+    // client : quand la confirmation d'email est active, aucune session n'existe encore à ce
+    // stade, un insert client tombait sous le rôle anonyme et était rejeté silencieusement par
+    // RLS (aucune ligne profiles créée, first_name vide pour toujours pour ce compte).
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { first_name: firstName, mode } },
+    })
     if (error) {
       set({ error: translateAuthError(error.message) })
       return { error }
-    }
-    if (data.user) {
-      const trialEndsAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
-      await supabase.from('profiles').insert({
-        id: data.user.id,
-        first_name: firstName,
-        mode,
-        trial_ends_at: trialEndsAt,
-      })
     }
     set({ session: data.session })
     await get().fetchProfile()

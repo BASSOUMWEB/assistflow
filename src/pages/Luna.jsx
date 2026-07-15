@@ -108,7 +108,12 @@ export default function Luna() {
   const [micError, setMicError] = useState(null)
   const [liveTranscript, setLiveTranscript] = useState('')
   const [projects, setProjects] = useState([])
-  const [projectId, setProjectId] = useState(searchParams.get('project') ?? '')
+  // Dérivé directement de l'URL à chaque rendu (comme chatId juste au-dessus), jamais figé dans
+  // un state séparé : un useState initialisé une seule fois au montage ne se remettait jamais à
+  // jour quand la barre latérale naviguait vers un AUTRE projet pendant que /luna était déjà
+  // monté (React ne remonte pas le composant pour un simple changement de query params) — clic
+  // sans aucun effet visible, la vraie cause du bug remonté.
+  const projectId = searchParams.get('project') ?? ''
   const [projectChats, setProjectChats] = useState([])
   // Toujours OFF au chargement, même si l'utilisateur l'avait activé avant — plus sûr pour la
   // stabilité (aucune reprise automatique surprise d'une session précédente).
@@ -704,7 +709,6 @@ export default function Luna() {
             className="luna-project-select"
             value={projectId}
             onChange={(event) => {
-              setProjectId(event.target.value)
               setSearchParams(
                 event.target.value ? { project: event.target.value } : {},
                 { replace: true }

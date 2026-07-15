@@ -213,7 +213,12 @@ export default function Parametres() {
       return
     }
 
-    await supabase.from('profiles').update({ first_name: firstName, mode }).eq('id', session.user.id)
+    // upsert plutôt qu'update : filet de sécurité pour d'éventuels comptes déjà touchés par le
+    // bug corrigé dans authStore.signUp (ligne profiles jamais créée) — un update sur une ligne
+    // inexistante ne fait rien silencieusement, alors qu'un upsert la crée si besoin.
+    await supabase
+      .from('profiles')
+      .upsert({ id: session.user.id, first_name: firstName, mode }, { onConflict: 'id' })
     await fetchProfile()
 
     if (email !== session.user.email) {
