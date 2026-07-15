@@ -35,6 +35,7 @@ export default function Login() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const signIn = useAuthStore((s) => s.signIn)
+  const session = useAuthStore((s) => s.session)
   const error = useAuthStore((s) => s.error)
   const lockUntil = useAuthStore((s) => s.lockUntil)
   const attemptsRemaining = useAuthStore((s) => s.attemptsRemaining)
@@ -54,6 +55,14 @@ export default function Login() {
     if (sessionExpired) speak('Ta session a expiré, reconnecte-toi.')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionExpired])
+
+  // Une session peut déjà exister en arrivant ici (ex. lien de confirmation d'email qui établit
+  // une session automatiquement via detectSessionInUrl, puis atterrissage sur /connexion) — dans
+  // ce cas, montrer le formulaire de connexion serait déroutant, on entre directement dans
+  // l'app plutôt que de forcer une reconnexion inutile.
+  useEffect(() => {
+    if (session && !sessionExpired) navigate('/luna', { replace: true })
+  }, [session, sessionExpired, navigate])
 
   const handleSubmit = async (event) => {
     event.preventDefault()

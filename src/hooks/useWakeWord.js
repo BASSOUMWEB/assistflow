@@ -14,6 +14,11 @@ function extractAfterWake(transcript) {
 }
 
 const RESTART_DELAY_MS = 200
+// Délai de sécurité anti-écho avant de réactiver le micro après que LUNA ait fini de parler :
+// l'événement onend d'une SpeechSynthesisUtterance ne garantit pas que le haut-parleur a fini de
+// restituer le son (buffering, latence audio du système) — sans cette marge, le micro pouvait se
+// rouvrir et capter la toute fin de sa propre voix comme si c'était l'utilisateur.
+const ANTI_ECHO_DELAY_MS = 400
 
 /**
  * Machine à états (dans des refs, jamais dans du state React) pour le mode mains libres de
@@ -89,14 +94,17 @@ export function useWakeWord({
   }, [])
 
   // Planifie un démarrage différé (laisse le temps au navigateur de vraiment libérer le micro
-  // après un stop()/abort()) — n'a d'effet que si le mode n'a pas changé entre-temps.
+  // après un stop()/abort()) — n'a d'effet que si le mode n'a pas changé entre-temps. delayMs
+  // configurable : la reprise après une pause "LUNA parlait" utilise un délai plus long
+  // (ANTI_ECHO_DELAY_MS) pour ne jamais capter la toute fin de sa propre voix comme si c'était
+  // l'utilisateur — un simple onend d'utterance ne garantit pas que l'audio est réellement fini.
   const scheduleStart = useCallback(
-    (expectedMode) => {
+    (expectedMode, delayMs = RESTART_DELAY_MS) => {
       clearTimeout(restartTimerRef.current)
       restartTimerRef.current = setTimeout(() => {
         if (modeRef.current !== expectedMode || !enabledRef.current) return
         safeStart()
-      }, RESTART_DELAY_MS)
+      }, delayMs)
     },
     [safeStart]
   )
@@ -290,9 +298,11 @@ export function useWakeWord({
       }
     } else if (enabledRef.current && modeRef.current === 'paused') {
       const target = pausedFromRef.current
-      console.log('[useWakeWord] reprise après pause →', target)
+      // isSpeaking vient tout juste de retomber à false : marge anti-écho de 400ms avant de
+      // rouvrir le micro, même si la pause avait aussi d'autres causes (isSending/isTyping).
+      console.log(`[useWakeWord] reprise après pause (délai anti-écho ${ANTI_ECHO_DELAY_MS}ms) →`, target)
       setMode(target, target === 'capturing' ? 'active' : 'listening-wake')
-      scheduleStart(target)
+      scheduleStart(target, ANTI_ECHO_DELAY_MS)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSpeaking, isSending, isTyping])

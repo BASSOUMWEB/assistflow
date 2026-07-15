@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import GlassCard from '../components/ui/GlassCard'
 import MagneticButton from '../components/ui/MagneticButton'
@@ -16,6 +16,7 @@ import { validateEmail, validatePassword } from '../utils/validation'
 export default function Signup() {
   const navigate = useNavigate()
   const signUp = useAuthStore((s) => s.signUp)
+  const session = useAuthStore((s) => s.session)
   const error = useAuthStore((s) => s.error)
   const showBassilToast = useBassilToastStore((s) => s.showBassilToast)
   const { t } = useLanguage()
@@ -27,6 +28,14 @@ export default function Signup() {
   const [loading, setLoading] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const [pendingConfirmation, setPendingConfirmation] = useState(false)
+
+  // Une session peut déjà exister en arrivant ici (lien de confirmation d'email qui établit une
+  // session automatiquement via detectSessionInUrl) — sans ce garde-fou, un utilisateur déjà
+  // confirmé/connecté verrait quand même le formulaire d'inscription plutôt que d'entrer
+  // directement dans l'app.
+  useEffect(() => {
+    if (session && !pendingConfirmation) navigate('/luna', { replace: true })
+  }, [session, pendingConfirmation, navigate])
 
   const handleSubmit = async (event) => {
     event.preventDefault()
