@@ -33,12 +33,54 @@ const STARTER_SUGGESTIONS = {
   en: ['Summarize my day', 'Add a task', "What's on my schedule?", 'Tell me a joke'],
 }
 
-const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
+// Les photos iPhone brutes pèsent souvent 3-10 Mo — une fois compressées (voir compressImage
+// ci-dessous), elles tiennent largement sous MAX_COMPRESSED_IMAGE_BYTES ; la limite brute avant
+// compression peut donc être bien plus généreuse que pour un PDF (jamais compressé).
+const MAX_RAW_IMAGE_BYTES = 15 * 1024 * 1024
+const MAX_COMPRESSED_IMAGE_BYTES = 4 * 1024 * 1024
+const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
+const IMAGE_MAX_DIMENSION = 1600
 const ALLOWED_ATTACHMENT_TYPES = {
   'image/jpeg': 'image',
   'image/png': 'image',
   'image/webp': 'image',
   'application/pdf': 'document',
+}
+
+// Redimensionne (max 1600px de long côté) et recompresse en JPEG qualité 0.82 via un canvas —
+// sans ça, une photo iPhone de 8 Mo devient ~10.7 Mo une fois encodée en base64 dans le corps de
+// la requête JSON envoyée à luna-chat, ce qui dépasse la limite de taille de requête des Edge
+// Functions Supabase et fait échouer l'envoi silencieusement côté réseau (catch générique,
+// message "Désolée, je n'ai pas pu répondre").
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    const url = URL.createObjectURL(file)
+    img.onload = () => {
+      URL.revokeObjectURL(url)
+      let { width, height } = img
+      if (width > IMAGE_MAX_DIMENSION || height > IMAGE_MAX_DIMENSION) {
+        const scale = IMAGE_MAX_DIMENSION / Math.max(width, height)
+        width = Math.round(width * scale)
+        height = Math.round(height * scale)
+      }
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(img, 0, 0, width, height)
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error('canvas.toBlob a renvoyé null'))),
+        'image/jpeg',
+        0.82
+      )
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('Image illisible par le navigateur'))
+    }
+    img.src = url
+  })
 }
 
 function readFileAsBase64(file) {
@@ -147,27 +189,55 @@ export default function Luna() {
     event.target.value = ''
     if (!file) return
     setAttachmentError(null)
+    console.log('[LUNA attachment] fichier sélectionné :', {
+      name: file.name,
+      type: file.type,
+      sizeKB: Math.round(file.size / 1024),
+    })
 
     const kind = ALLOWED_ATTACHMENT_TYPES[file.type]
     if (!kind) {
+      console.error('[LUNA attachment] type non supporté :', file.type)
       setAttachmentError(ATTACHMENT_ERROR_MESSAGES.type)
       return
     }
-    if (file.size > MAX_ATTACHMENT_BYTES) {
+    const rawLimit = kind === 'image' ? MAX_RAW_IMAGE_BYTES : MAX_DOCUMENT_BYTES
+    if (file.size > rawLimit) {
+      console.error('[LUNA attachment] fichier trop lourd avant traitement :', file.size, '> limite', rawLimit)
       setAttachmentError(ATTACHMENT_ERROR_MESSAGES.size)
       return
     }
 
     try {
-      const base64 = await readFileAsBase64(file)
+      let sourceBlob = file
+      let mediaType = file.type
+
+      if (kind === 'image') {
+        console.log('[LUNA attachment] compression en cours...')
+        sourceBlob = await compressImage(file)
+        mediaType = 'image/jpeg'
+        console.log('[LUNA attachment] compression terminée :', {
+          avantKB: Math.round(file.size / 1024),
+          apresKB: Math.round(sourceBlob.size / 1024),
+        })
+        if (sourceBlob.size > MAX_COMPRESSED_IMAGE_BYTES) {
+          console.error('[LUNA attachment] toujours trop lourd après compression :', sourceBlob.size)
+          setAttachmentError(ATTACHMENT_ERROR_MESSAGES.size)
+          return
+        }
+      }
+
+      const base64 = await readFileAsBase64(sourceBlob)
+      console.log('[LUNA attachment] base64 prêt — longueur :', base64.length, 'caractères')
       setAttachment({
         name: file.name,
-        mediaType: file.type,
+        mediaType,
         kind,
         base64,
-        previewUrl: kind === 'image' ? `data:${file.type};base64,${base64}` : null,
+        previewUrl: kind === 'image' ? `data:${mediaType};base64,${base64}` : null,
       })
-    } catch {
+    } catch (err) {
+      console.error('[LUNA attachment] échec de préparation du fichier :', err)
       setAttachmentError(ATTACHMENT_ERROR_MESSAGES.type)
     }
   }
@@ -309,6 +379,26 @@ export default function Luna() {
     if (loading) return
     if (!session) navigate('/connexion')
   }, [loading, session, navigate])
+
+  // Sur iOS, l'ouverture du clavier réduit visualViewport.height sans que 100svh (layout
+  // viewport) ne s'ajuste pareil — la page pouvait alors se retrouver mal cadrée, avec la barre
+  // de saisie décalée ou masquée par le clavier. --visual-viewport-height (utilisée par
+  // .luna-page en CSS, avec 100svh en repli) garde la page calée sur la zone réellement visible.
+  useEffect(() => {
+    if (!window.visualViewport) return
+    const vv = window.visualViewport
+    const applyHeight = () => {
+      document.documentElement.style.setProperty('--visual-viewport-height', `${vv.height}px`)
+    }
+    applyHeight()
+    vv.addEventListener('resize', applyHeight)
+    vv.addEventListener('scroll', applyHeight)
+    return () => {
+      vv.removeEventListener('resize', applyHeight)
+      vv.removeEventListener('scroll', applyHeight)
+      document.documentElement.style.removeProperty('--visual-viewport-height')
+    }
+  }, [])
 
   // Historique de la conversation sélectionnée dans le panneau latéral. Sans chat_id, on
   // reste sur le message d'accueil ("Nouvelle conversation").
@@ -516,15 +606,38 @@ export default function Luna() {
       t1 = performance.now()
       console.log(`[LUNA timing] t1 clic → requête partie : ${(t1 - t0).toFixed(0)}ms`)
 
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session?.access_token ?? ''}`,
-          apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify(requestBody),
-      })
+      const bodyString = JSON.stringify(requestBody)
+      if (currentAttachment) {
+        console.log('[LUNA attachment] envoi avec pièce jointe — taille totale du corps de la requête :', {
+          totalKB: Math.round(bodyString.length / 1024),
+          mediaType: currentAttachment.mediaType,
+          base64LengthKB: Math.round(currentAttachment.base64.length / 1024),
+        })
+      }
+
+      let response
+      try {
+        response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session?.access_token ?? ''}`,
+            apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+          },
+          body: bodyString,
+        })
+      } catch (networkError) {
+        // Échec AVANT même de recevoir une réponse (coupure réseau, ou requête rejetée par la
+        // plateforme si le corps est trop volumineux) — distingué d'une erreur HTTP normale pour
+        // pouvoir localiser précisément où la chaîne casse.
+        console.error(
+          '[LUNA attachment] échec réseau au moment du fetch (corps ~',
+          Math.round(bodyString.length / 1024),
+          'Ko) :',
+          networkError
+        )
+        throw networkError
+      }
 
       if (!response.ok || !response.body) {
         const bodyText = await response.text().catch(() => '')
@@ -904,6 +1017,11 @@ export default function Luna() {
           <button type="submit" disabled={sending} aria-label="Envoyer">
             ➤
           </button>
+          {/* Bouton mode mains libres masqué pour l'instant (instable sur mobile — "En écoute
+              pour Hey LUNA..." restait visible/actif de façon peu fiable) — reviendra une fois
+              fiabilisé. handsFreeMode reste câblé partout ailleurs (useWakeWord, toggleListening,
+              statut du micro) mais ne peut plus jamais passer à true tant que ce bouton est
+              retiré : seul le micro manuel (appuyer pour parler) est utilisable.
           <button
             type="button"
             className={`luna-hands-free-button${handsFreeMode ? ' on' : ''}`}
@@ -915,6 +1033,7 @@ export default function Luna() {
           >
             🎙️
           </button>
+          */}
         </form>
         {(profile?.plan ?? 'free') === 'free' &&
           messagesLimit != null &&

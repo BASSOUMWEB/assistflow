@@ -2157,6 +2157,11 @@
   flex: 1;
   min-width: 0;
   min-height: 100svh;
+  /* Plafonne la hauteur à la partie réellement visible (visualViewport, mise à jour par
+     Luna.jsx) quand le clavier iOS réduit la zone visible — sans ça, .luna-page pouvait rester
+     aussi haute que l'écran complet, poussant la barre de saisie sticky sous le clavier au lieu
+     de juste au-dessus. 100svh en repli si le navigateur ne fournit pas visualViewport. */
+  max-height: var(--visual-viewport-height, 100svh);
   overflow-y: auto;
   overflow-x: hidden;
   background: radial-gradient(ellipse at center, #14091f 0%, var(--black) 70%);

@@ -71,6 +71,16 @@ button {
   font-family: var(--font-serif);
 }
 
+/* iOS zoome automatiquement toute la page au focus d'un <input>/<textarea>/<select> dont le
+   font-size calculé est < 16px — aucune règle ne fixait de taille explicite nulle part dans le
+   site, tous les champs héritaient donc du défaut du navigateur (~13px), sous ce seuil. C'était
+   la cause exacte de "la page s'agrandit" à l'ouverture du clavier sur iPhone. */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
 ::selection {
   background: var(--purple);
   color: var(--white);
