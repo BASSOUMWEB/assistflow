@@ -593,8 +593,15 @@ export default function Luna() {
     let fullText = ''
 
     try {
+      // nextMessages garde les pièces jointes (previewUrl en base64) pour l'affichage local —
+      // mais les envoyer telles quelles à chaque requête suivante fait grossir le corps de la
+      // requête à chaque message, indéfiniment, dès qu'une seule image a été envoyée dans la
+      // conversation. Seul le contenu texte (role/content) part vers l'API : la pièce jointe du
+      // message COURANT, elle, continue de partir via le champ `attachment` dédié ci-dessous.
+      const apiMessages = nextMessages.map(({ role, content }) => ({ role, content }))
+
       const requestBody = {
-        messages: nextMessages,
+        messages: apiMessages,
         language: lang,
         projectId: projectId || null,
         chatId: activeChatId || null,
