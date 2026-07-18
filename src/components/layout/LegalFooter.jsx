@@ -7,8 +7,8 @@ export default function LegalFooter() {
       <nav className="legal-footer-links">
         <Link to="/contact">Contact</Link>
         <Link to="/mentions-legales">Mentions légales</Link>
-        <Link to="/politique-de-confidentialite">Confidentialité</Link>
-        <Link to="/conditions-utilisation">Conditions d'utilisation</Link>
+        <Link to="/confidentialite">Confidentialité</Link>
+        <Link to="/conditions">Conditions d'utilisation</Link>
         <Link to="/conditions-vente">CGV</Link>
         <Link to="/remboursement">Remboursement</Link>
         <Link to="/cookies">Cookies</Link>

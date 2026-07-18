@@ -8,7 +8,7 @@ export default function ConditionsUtilisation() {
     title: "Conditions d'utilisation",
     description:
       "Conditions générales d'utilisation d'ASSISTFLOW AI et de l'assistante LUNA, y compris pour les comptes tiers connectés (TikTok).",
-    path: '/conditions-utilisation',
+    path: '/conditions',
   })
 
   return (
@@ -23,17 +23,20 @@ export default function ConditionsUtilisation() {
         <p>
           Les présentes conditions régissent l'utilisation du site et des services ASSISTFLOW AI, incluant
           l'assistante LUNA en mode Amie personnelle ou Assistant business. En créant un compte, vous acceptez
-          ces conditions ainsi que notre <Link to="/politique-de-confidentialite">politique de confidentialité</Link>.
+          ces conditions ainsi que notre <Link to="/confidentialite">politique de confidentialité</Link>. Le
+          service est accessible dans le monde entier, avec une attention particulière portée à l'Afrique
+          francophone.
         </p>
       </GlassCard>
 
       <GlassCard className="page-block">
         <h2>Accès au service</h2>
         <p>
-          L'accès à LUNA nécessite la création d'un compte (prénom, email, mot de passe). Vous êtes responsable
-          de la confidentialité de vos identifiants et de toute activité effectuée depuis votre compte. Notre
-          agent de sécurité BASSIL surveille les tentatives de connexion suspectes et peut bloquer
-          temporairement un compte en cas d'activité anormale.
+          L'accès à LUNA nécessite la création d'un compte (prénom, email, mot de passe) et est réservé aux
+          personnes âgées d'au moins 13 ans. Vous êtes responsable de la confidentialité de vos identifiants et
+          de toute activité effectuée depuis votre compte. Notre agent de sécurité BASSIL surveille les
+          tentatives de connexion suspectes et peut bloquer temporairement un compte en cas d'activité
+          anormale.
         </p>
       </GlassCard>
 
@@ -73,8 +76,10 @@ export default function ConditionsUtilisation() {
         <h2>Abonnements et tarifs</h2>
         <p>
           Les plans Starter, Pro et Business sont facturés selon les tarifs affichés sur la page{' '}
-          <Link to="/tarifs">Tarifs</Link>. ASSISTFLOW AI se réserve le droit de faire évoluer ces tarifs avec
-          préavis.
+          <Link to="/tarifs">Tarifs</Link>, en FCFA (avec un équivalent approximatif en euros à titre
+          indicatif le cas échéant). Le paiement s'effectue actuellement via Wave (Sénégal et pays couverts) ;
+          d'autres moyens de paiement internationaux seront ajoutés prochainement. ASSISTFLOW AI se réserve le
+          droit de faire évoluer ces tarifs avec préavis.
         </p>
       </GlassCard>
 
@@ -91,10 +96,12 @@ export default function ConditionsUtilisation() {
       <GlassCard className="page-block">
         <h2>Limitation de responsabilité</h2>
         <p>
-          LUNA est une assistante IA : ses réponses peuvent occasionnellement être incomplètes ou inexactes.
-          ASSISTFLOW AI ne saurait être tenue responsable des décisions prises sur la seule base des réponses
-          de LUNA, ni de l'indisponibilité temporaire d'un service tiers (Anthropic, TikTok, etc.) intégré à
-          la plateforme.
+          LUNA est une assistante IA : comme toute intelligence artificielle, elle peut occasionnellement se
+          tromper, donner une réponse incomplète ou inexacte. LUNA ne remplace pas l'avis d'un professionnel
+          (médical, juridique, financier ou autre) — pour toute décision importante, consultez un professionnel
+          qualifié. ASSISTFLOW AI ne saurait être tenue responsable des décisions prises sur la seule base des
+          réponses de LUNA, ni de l'indisponibilité temporaire d'un service tiers (Anthropic, TikTok, Wave,
+          etc.) intégré à la plateforme. Utilisez le service de façon responsable.
         </p>
       </GlassCard>
 

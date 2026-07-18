@@ -76,7 +76,12 @@ function Root() {
           <Route path="/vision" element={<Vision />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/mentions-legales" element={<MentionsLegales />} />
+          {/* /confidentialite et /conditions sont les adresses courtes demandées (ex. pour la
+              soumission TikTok Developers) — les anciennes adresses restent actives en alias
+              pour ne casser aucun lien déjà partagé/indexé. */}
+          <Route path="/confidentialite" element={<PolitiqueConfidentialite />} />
           <Route path="/politique-de-confidentialite" element={<PolitiqueConfidentialite />} />
+          <Route path="/conditions" element={<ConditionsUtilisation />} />
           <Route path="/conditions-utilisation" element={<ConditionsUtilisation />} />
           <Route path="/conditions-vente" element={<ConditionsVente />} />
           <Route path="/remboursement" element={<Remboursement />} />

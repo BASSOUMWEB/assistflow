@@ -8,7 +8,7 @@ export default function PolitiqueConfidentialite() {
     title: 'Politique de confidentialité',
     description:
       "Politique de confidentialité d'ASSISTFLOW AI : quelles données sont collectées par LUNA, avec quels sous-traitants (dont l'API TikTok), et comment elles sont protégées.",
-    path: '/politique-de-confidentialite',
+    path: '/confidentialite',
   })
 
   return (
@@ -21,9 +21,10 @@ export default function PolitiqueConfidentialite() {
       <GlassCard className="page-block">
         <h2>Responsable du traitement</h2>
         <p>
-          {LEGAL_INFO.editor}, éditée par {LEGAL_INFO.owner}, basée au {LEGAL_INFO.country}, est responsable du
-          traitement des données décrites ci-dessous. Pour toute question, contactez-nous à{' '}
-          <a href={`mailto:${LEGAL_INFO.email}`}>{LEGAL_INFO.email}</a>.
+          {LEGAL_INFO.editor}, éditée par {LEGAL_INFO.owner}, a son siège au {LEGAL_INFO.country}. Le service
+          est accessible dans le monde entier, avec une attention particulière portée à l'Afrique francophone.
+          {LEGAL_INFO.editor} est responsable du traitement des données décrites ci-dessous. Pour toute
+          question, contactez-nous à <a href={`mailto:${LEGAL_INFO.email}`}>{LEGAL_INFO.email}</a>.
         </p>
       </GlassCard>
 
@@ -112,11 +113,12 @@ export default function PolitiqueConfidentialite() {
       </GlassCard>
 
       <GlassCard className="page-block">
-        <h2>Mineurs</h2>
+        <h2>Âge minimum et mineurs</h2>
         <p>
-          ASSISTFLOW AI propose un champ optionnel permettant d'indiquer une tranche d'âge afin que LUNA
-          adapte son langage et reste prudente avec les utilisateurs mineurs. Nous encourageons les parents à
-          superviser l'utilisation du service par leurs enfants.
+          ASSISTFLOW AI est réservé aux personnes âgées d'au moins 13 ans. Un champ optionnel permet
+          d'indiquer une tranche d'âge afin que LUNA adapte son langage et reste prudente avec les
+          utilisateurs mineurs (13-17 ans). Nous encourageons les parents à superviser l'utilisation du
+          service par leurs enfants.
         </p>
       </GlassCard>
 
