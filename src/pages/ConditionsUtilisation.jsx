@@ -1,11 +1,13 @@
 import GlassCard from '../components/ui/GlassCard'
+import { Link } from 'react-router-dom'
 import { useSEO } from '../hooks/useSEO'
 import { LEGAL_INFO } from '../config/site'
 
 export default function ConditionsUtilisation() {
   useSEO({
     title: "Conditions d'utilisation",
-    description: "Conditions générales d'utilisation d'ASSISTFLOW AI et de l'assistante LUNA.",
+    description:
+      "Conditions générales d'utilisation d'ASSISTFLOW AI et de l'assistante LUNA, y compris pour les comptes tiers connectés (TikTok).",
     path: '/conditions-utilisation',
   })
 
@@ -13,21 +15,38 @@ export default function ConditionsUtilisation() {
     <div className="page-container legal-page">
       <section className="page-hero">
         <h1 className="text-3d">Conditions d'utilisation</h1>
+        <p className="page-hero-subtitle">Dernière mise à jour : 2026</p>
       </section>
 
       <GlassCard className="page-block">
         <h2>Objet</h2>
         <p>
           Les présentes conditions régissent l'utilisation du site et des services ASSISTFLOW AI, incluant
-          l'assistante LUNA en mode Amie personnelle ou Assistant business.
+          l'assistante LUNA en mode Amie personnelle ou Assistant business. En créant un compte, vous acceptez
+          ces conditions ainsi que notre <Link to="/politique-de-confidentialite">politique de confidentialité</Link>.
         </p>
       </GlassCard>
 
       <GlassCard className="page-block">
         <h2>Accès au service</h2>
         <p>
-          L'accès à LUNA nécessite la création d'un compte. Vous êtes responsable de la confidentialité de
-          vos identifiants et de toute activité effectuée depuis votre compte.
+          L'accès à LUNA nécessite la création d'un compte (prénom, email, mot de passe). Vous êtes responsable
+          de la confidentialité de vos identifiants et de toute activité effectuée depuis votre compte. Notre
+          agent de sécurité BASSIL surveille les tentatives de connexion suspectes et peut bloquer
+          temporairement un compte en cas d'activité anormale.
+        </p>
+      </GlassCard>
+
+      <GlassCard className="page-block">
+        <h2>Comptes tiers connectés (TikTok et autres)</h2>
+        <p>
+          ASSISTFLOW AI permet, à votre initiative et avec votre consentement explicite, de connecter des
+          comptes de réseaux sociaux tiers (par exemple TikTok) via leurs API officielles, afin d'afficher et
+          de gérer certains contenus (comme les commentaires de vos vidéos autorisées) directement depuis
+          l'interface LUNA. En connectant un tel compte, vous garantissez que vous êtes autorisé·e à en
+          accorder l'accès. ASSISTFLOW AI n'accède qu'aux données que la plateforme tierce et vous-même
+          autorisez, et respecte les conditions d'utilisation de ces plateformes. Vous pouvez déconnecter un
+          compte tiers à tout moment.
         </p>
       </GlassCard>
 
@@ -35,21 +54,61 @@ export default function ConditionsUtilisation() {
         <h2>Utilisation acceptable</h2>
         <p>
           Vous vous engagez à utiliser LUNA dans le respect des lois en vigueur et à ne pas détourner le
-          service à des fins frauduleuses, illégales ou nuisibles.
+          service à des fins frauduleuses, illégales ou nuisibles — notamment à ne pas utiliser l'accès à des
+          comptes tiers connectés pour harceler, usurper l'identité d'autrui, ou publier du contenu contraire
+          aux règles des plateformes concernées.
+        </p>
+      </GlassCard>
+
+      <GlassCard className="page-block">
+        <h2>Propriété intellectuelle</h2>
+        <p>
+          Le site, la marque ASSISTFLOW AI, l'identité de LUNA et les contenus qui y sont publiés sont la
+          propriété de {LEGAL_INFO.editor}. Les contenus que vous créez avec LUNA (notes, tâches) vous
+          appartiennent.
         </p>
       </GlassCard>
 
       <GlassCard className="page-block">
         <h2>Abonnements et tarifs</h2>
         <p>
-          Les plans Starter, Pro et Business sont facturés selon les tarifs affichés sur la page Nos
-          services. ASSISTFLOW AI se réserve le droit de faire évoluer ces tarifs avec préavis.
+          Les plans Starter, Pro et Business sont facturés selon les tarifs affichés sur la page{' '}
+          <Link to="/tarifs">Tarifs</Link>. ASSISTFLOW AI se réserve le droit de faire évoluer ces tarifs avec
+          préavis.
         </p>
       </GlassCard>
 
       <GlassCard className="page-block">
+        <h2>Résiliation</h2>
+        <p>
+          Vous pouvez supprimer votre compte à tout moment depuis les Paramètres ; cette action est
+          irréversible et entraîne la suppression de toutes vos données, y compris celles liées à un compte
+          tiers connecté. ASSISTFLOW AI se réserve le droit de suspendre un compte en cas de violation de ces
+          conditions.
+        </p>
+      </GlassCard>
+
+      <GlassCard className="page-block">
+        <h2>Limitation de responsabilité</h2>
+        <p>
+          LUNA est une assistante IA : ses réponses peuvent occasionnellement être incomplètes ou inexactes.
+          ASSISTFLOW AI ne saurait être tenue responsable des décisions prises sur la seule base des réponses
+          de LUNA, ni de l'indisponibilité temporaire d'un service tiers (Anthropic, TikTok, etc.) intégré à
+          la plateforme.
+        </p>
+      </GlassCard>
+
+      <GlassCard className="page-block">
+        <h2>Droit applicable</h2>
+        <p>Les présentes conditions sont régies par le droit sénégalais.</p>
+      </GlassCard>
+
+      <GlassCard className="page-block">
         <h2>Contact</h2>
-        <p>Pour toute question relative à ces conditions, contactez-nous à {LEGAL_INFO.email}.</p>
+        <p>
+          Pour toute question relative à ces conditions, contactez-nous à{' '}
+          <a href={`mailto:${LEGAL_INFO.email}`}>{LEGAL_INFO.email}</a>.
+        </p>
       </GlassCard>
 
       <p className="legal-copyright">
