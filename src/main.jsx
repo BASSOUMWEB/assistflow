@@ -25,6 +25,7 @@ import Contact from './pages/Contact.jsx'
 import Avis from './pages/Avis.jsx'
 import Vision from './pages/Vision.jsx'
 import Admin from './pages/Admin.jsx'
+import TikTokCallback from './pages/TikTokCallback.jsx'
 import NotFound from './pages/NotFound.jsx'
 import PublicLayout from './components/layout/PublicLayout.jsx'
 import RouteLoadingScreen from './components/layout/RouteLoadingScreen.jsx'
@@ -63,6 +64,7 @@ function Root() {
         <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
         <Route path="/reinitialiser-mot-de-passe" element={<ResetPassword />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/auth/tiktok/callback" element={<TikTokCallback />} />
         <Route element={<PublicLayout />}>
           <Route path="/qui-sommes-nous" element={<About />} />
           <Route path="/nos-services" element={<Services />} />
