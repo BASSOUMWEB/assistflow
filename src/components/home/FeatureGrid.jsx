@@ -8,7 +8,7 @@ export default function FeatureGrid({ t }) {
               <p style={sectionSub}>{t("home_features_sub")}</p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 20 }}>
                 {[
-                  ["💜", t("home_feature_1_title"), t("home_feature_1_text")],
+                  ["💙", t("home_feature_1_title"), t("home_feature_1_text")],
                   ["📧", t("home_feature_2_title"), t("home_feature_2_text")],
                   ["📅", t("home_feature_3_title"), t("home_feature_3_text")],
                   ["📣", t("home_feature_4_title"), t("home_feature_4_text")],
@@ -17,8 +17,8 @@ export default function FeatureGrid({ t }) {
                 ].map(([icon, title, text]) => (
                   <div key={title} className="feature-card" style={{ ...cardStyle, textAlign: "center" }}>
                     <div style={{ fontSize: 34, marginBottom: 12 }}>{icon}</div>
-                    <h3 style={{ color: "#fff", fontSize: 15, letterSpacing: 2, marginBottom: 10 }}>{title}</h3>
-                    <p style={{ color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 1.7 }}>{text}</p>
+                    <h3 style={{ color: "var(--text)", fontSize: 15, letterSpacing: 2, marginBottom: 10 }}>{title}</h3>
+                    <p style={{ color: "var(--text-muted)", fontSize: 13, lineHeight: 1.7 }}>{text}</p>
                   </div>
                 ))}
               </div>

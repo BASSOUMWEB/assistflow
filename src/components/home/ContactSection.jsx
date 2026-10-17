@@ -8,7 +8,7 @@ export default function ContactSection({ t }) {
               <h2 style={sectionTitle}>{t("home_contact_title")}</h2>
               <p style={sectionSub}>{t("home_contact_sub")}</p>
               <div style={cardStyle}>
-                <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 14, lineHeight: 1.9, marginBottom: 25 }}>
+                <p style={{ color: "var(--text)", fontSize: 14, lineHeight: 1.9, marginBottom: 25 }}>
                   {t("home_contact_text")}
                 </p>
                 <a href={`mailto:${LEGAL_INFO.email}`} className="btn-primary" style={{ display: "inline-block", textDecoration: "none" }}>

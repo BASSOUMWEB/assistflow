@@ -7,7 +7,7 @@ export default function WhoSection({ t }) {
               <h2 style={sectionTitle}>{t("home_who_title")}</h2>
               <p style={sectionSub}>{t("home_who_sub")}</p>
               <div style={cardStyle}>
-                <p style={{ color: "rgba(255,255,255,0.75)", fontSize: 15, lineHeight: 2, textAlign: "center" }}>
+                <p style={{ color: "var(--text)", fontSize: 15, lineHeight: 2, textAlign: "center" }}>
                   {t("home_who_p1")}
                   <br /><br />
                   {t("home_who_p2")}

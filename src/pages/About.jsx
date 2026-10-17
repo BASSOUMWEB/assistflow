@@ -6,7 +6,7 @@ import { SITE_NAME } from '../config/site'
 const TEAM = [
   { name: 'LUNA', role: 'Assistante IA', emoji: '🌙' },
   { name: 'BASSIL', role: 'Agent de sécurité', emoji: '🛡️' },
-  { name: "L'équipe ASSISTFLOW", role: 'Conception & support', emoji: '💜' },
+  { name: "L'équipe ASSISTFLOW", role: 'Conception & support', emoji: '💙' },
 ]
 
 export default function About() {

@@ -1,0 +1,69 @@
+/* Jetons de design de LUNA — UNE seule source pour toutes les couleurs du site.
+   Mode blanc par défaut ; mode sombre choisi dans Paramètres (<html data-theme="dark">), mémorisé sur
+   l'appareil. Le thème du système n'est volontairement PAS suivi : le blanc est le défaut voulu.
+   Aucun violet, aucun rose. Le cyan (--accent-2) est DÉCORATIF (halos, anneaux, focus) : il est trop
+   clair pour du texte sur fond blanc. Les rapports de contraste sont vérifiés par
+   tests/theme-contrast.test.mjs — toute modification ici doit le garder vert. */
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-rgb: 255, 255, 255;
+  --bg-elev: #f6f8fb;
+  --surface: #f6f8fb;
+  --text: #0b1220;
+  --text-muted: #5b6577;
+  --fg-rgb: 11, 18, 32;
+  --border: #e3e8ef;
+  --shadow-rgb: 11, 18, 32; /* ombres : bleu nuit en mode blanc */
+
+  --accent: #1f4fff; /* bleu électrique : boutons, liens */
+  --accent-rgb: 31, 79, 255;
+  --accent-soft: #0a6fc4; /* fin de dégradé, texte d'accent (contraste vérifié) */
+  --accent-contrast: #ffffff; /* texte posé sur --accent / --accent-soft */
+  --accent-2: #00c2e0; /* cyan décoratif */
+  --accent-2-rgb: 0, 194, 224;
+  --glow: rgba(0, 194, 224, 0.25);
+
+  --danger: #c62828;
+  --danger-rgb: 198, 40, 40;
+  --success: #1b7f3b;
+  --success-rgb: 27, 127, 59;
+
+  --glass-bg: rgba(var(--bg-rgb), 0.82);
+  --glass-border: var(--border);
+  --shadow-card: 0 1px 2px rgba(var(--fg-rgb), 0.06), 0 10px 28px rgba(var(--fg-rgb), 0.07);
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: var(--font-sans); /* ancien nom, conservé pour ne rien casser */
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --bg-rgb: 10, 10, 10;
+  --bg-elev: #161616;
+  --surface: #161616;
+  --text: #ffffff;
+  --text-muted: #a8b0bf;
+  --fg-rgb: 255, 255, 255;
+  --border: #2a2a2a;
+  --shadow-rgb: 0, 0, 0;
+
+  --accent: #4d7bff;
+  --accent-rgb: 77, 123, 255;
+  --accent-soft: #22d3ee;
+  --accent-contrast: #0a0a0a;
+  --accent-2: #22d3ee;
+  --accent-2-rgb: 34, 211, 238;
+  --glow: rgba(34, 211, 238, 0.22);
+
+  --danger: #ff6b6b;
+  --danger-rgb: 255, 107, 107;
+  --success: #4ade80;
+  --success-rgb: 74, 222, 128;
+
+  --glass-bg: rgba(var(--bg-rgb), 0.7);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.35);
+}

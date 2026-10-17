@@ -1,4 +1,5 @@
-// Styles globaux de l'accueil (animations + effets de survol), copiés tels quels de l'ancienne App.jsx.
+// Styles globaux de l'accueil (animations + effets de survol). Toutes les couleurs viennent des jetons
+// de src/styles/tokens.css (mode blanc par défaut, mode sombre au choix) — plus aucune couleur en dur.
 export default function HomeStyles() {
   return (
     <style>{`
@@ -7,88 +8,93 @@ export default function HomeStyles() {
       @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
 
       .btn-primary {
-        background: linear-gradient(135deg,#7B2FBE,#9B59B6);
-        color: #fff; border: none; padding: 16px 50px; border-radius: 30px;
-        font-size: 13px; cursor: pointer; letter-spacing: 3px; font-family: Georgia;
-        box-shadow: 0 0 30px rgba(123,47,190,0.6);
+        background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+        color: var(--accent-contrast); border: none; padding: 16px 50px; border-radius: 30px;
+        font-size: 13px; cursor: pointer; letter-spacing: 3px; font-family: var(--font-sans);
+        font-weight: 600;
+        box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.30), 0 0 0 1px rgba(var(--accent-2-rgb), 0.30);
         transition: transform 0.3s ease, box-shadow 0.3s ease;
       }
       .btn-primary:hover {
-        transform: translateY(-4px) scale(1.05);
-        box-shadow: 0 0 50px rgba(155,89,182,1), 0 0 90px rgba(123,47,190,0.5);
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 12px 32px rgba(var(--accent-rgb), 0.38), 0 0 28px rgba(var(--accent-2-rgb), 0.45);
       }
 
       .btn-luna-cta {
-        box-shadow: 0 0 45px rgba(155,89,182,0.9), 0 0 90px rgba(123,47,190,0.5);
-        animation: luna-cta-glow 2.4s ease-in-out infinite;
+        box-shadow: 0 8px 28px rgba(var(--accent-rgb), 0.35), 0 0 36px rgba(var(--accent-2-rgb), 0.40);
+        animation: luna-cta-glow 2.8s ease-in-out infinite;
       }
       .btn-luna-cta:hover {
-        box-shadow: 0 0 65px rgba(155,89,182,1), 0 0 130px rgba(123,47,190,0.7);
+        box-shadow: 0 12px 36px rgba(var(--accent-rgb), 0.42), 0 0 52px rgba(var(--accent-2-rgb), 0.55);
       }
       @keyframes luna-cta-glow {
-        0%, 100% { box-shadow: 0 0 45px rgba(155,89,182,0.9), 0 0 90px rgba(123,47,190,0.5); }
-        50% { box-shadow: 0 0 65px rgba(155,89,182,1), 0 0 120px rgba(123,47,190,0.7); }
+        0%, 100% { box-shadow: 0 8px 28px rgba(var(--accent-rgb), 0.35), 0 0 30px rgba(var(--accent-2-rgb), 0.30); }
+        50% { box-shadow: 0 10px 32px rgba(var(--accent-rgb), 0.40), 0 0 48px rgba(var(--accent-2-rgb), 0.50); }
       }
 
       .btn-secondary {
-        background: transparent; color: #fff;
-        border: 1px solid rgba(123,47,190,0.8); padding: 16px 50px; border-radius: 30px;
-        font-size: 13px; cursor: pointer; letter-spacing: 3px; font-family: Georgia;
+        background: transparent; color: var(--accent);
+        border: 1.5px solid var(--accent); padding: 16px 50px; border-radius: 30px;
+        font-size: 13px; cursor: pointer; letter-spacing: 3px; font-family: var(--font-sans);
+        font-weight: 600;
         transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
       }
       .btn-secondary:hover {
-        transform: translateY(-4px) scale(1.05);
-        background: rgba(123,47,190,0.25);
-        box-shadow: 0 0 40px rgba(123,47,190,0.7);
+        transform: translateY(-3px) scale(1.03);
+        background: rgba(var(--accent-rgb), 0.08);
+        box-shadow: 0 0 28px rgba(var(--accent-2-rgb), 0.35);
       }
 
       .nav-link {
-        color: rgba(255,255,255,0.75); text-decoration: none;
-        font-size: 12px; letter-spacing: 3px; font-family: Georgia;
-        font-weight: bold; font-style: italic;
-        transition: color 0.3s ease, text-shadow 0.3s ease;
+        color: var(--text-muted); text-decoration: none;
+        font-size: 12px; letter-spacing: 3px; font-family: var(--font-sans);
+        font-weight: 600;
+        transition: color 0.3s ease;
       }
-      .nav-link:hover { color: #fff; text-shadow: 0 0 15px rgba(155,89,182,1); }
+      .nav-link:hover { color: var(--accent); }
 
       .lang-switch {
         display: flex; align-items: center; gap: 6px;
-        font-family: Georgia; font-size: 11px; letter-spacing: 1px;
+        font-family: var(--font-sans); font-size: 11px; letter-spacing: 1px;
       }
-      .lang-switch span { color: rgba(255,255,255,0.25); }
+      .lang-switch span { color: var(--border); }
       .lang-switch button {
         background: none; border: none; cursor: pointer; padding: 2px 4px;
-        color: rgba(255,255,255,0.5); font-family: Georgia; font-size: 11px;
-        letter-spacing: 1px; font-weight: bold; transition: color 0.3s ease, text-shadow 0.3s ease;
+        color: var(--text-muted); font-family: var(--font-sans); font-size: 11px;
+        letter-spacing: 1px; font-weight: bold; transition: color 0.3s ease;
       }
-      .lang-switch button.active {
-        color: #9B59B6; text-shadow: 0 0 12px rgba(155,89,182,0.9);
-      }
-      .lang-switch button:hover { color: #fff; }
+      .lang-switch button.active { color: var(--accent); }
+      .lang-switch button:hover { color: var(--text); }
 
       .btn-contact {
-        color: #fff; text-decoration: none; font-size: 12px; letter-spacing: 3px;
-        font-family: Georgia; font-weight: bold; font-style: italic;
-        border: 1px solid rgba(123,47,190,0.8);
+        color: var(--accent); text-decoration: none; font-size: 12px; letter-spacing: 3px;
+        font-family: var(--font-sans); font-weight: 600;
+        border: 1.5px solid var(--accent);
         padding: 9px 22px; border-radius: 20px;
         transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
       }
       .btn-contact:hover {
-        background: rgba(123,47,190,0.35);
-        box-shadow: 0 0 25px rgba(123,47,190,0.8);
+        background: rgba(var(--accent-rgb), 0.08);
+        box-shadow: 0 0 22px rgba(var(--accent-2-rgb), 0.40);
         transform: translateY(-2px);
       }
 
       .feature-card { transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease; }
       .feature-card:hover {
         transform: translateY(-6px);
-        box-shadow: 0 0 35px rgba(123,47,190,0.45);
-        border-color: rgba(155,89,182,0.7) !important;
+        box-shadow: 0 14px 34px rgba(var(--accent-rgb), 0.16), 0 0 0 1px rgba(var(--accent-2-rgb), 0.35);
+        border-color: var(--accent-2) !important;
       }
 
       .pricing-card-featured { transform: scale(1.05); }
       .pricing-card-featured:hover {
         transform: scale(1.05) translateY(-6px);
-        box-shadow: 0 0 45px rgba(123,47,190,0.55);
+        box-shadow: 0 16px 40px rgba(var(--accent-rgb), 0.24), 0 0 0 1px rgba(var(--accent-2-rgb), 0.45);
+      }
+
+      a:focus-visible, button:focus-visible {
+        outline: 2px solid var(--accent-2);
+        outline-offset: 3px;
       }
 
       @media (max-width: 900px) {

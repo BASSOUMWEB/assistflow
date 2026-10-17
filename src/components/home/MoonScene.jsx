@@ -1,5 +1,21 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { THEME_EVENT } from "../../hooks/useTheme.js";
+
+// Couleurs de la scène 3D selon le thème (la scène n'est pas du CSS : elle ne lit pas les jetons).
+// Blanc : fond blanc, lune argentée, anneau bleu électrique, halo cyan. Sombre : fond #0A0A0A,
+// lune blanche, anneau et halo cyan. Palette bleu / cyan uniquement.
+const PALETTES = {
+  light: {
+    background: 0xffffff, star: 0x9db0d0, moon: 0xdde4f0, moonEmissive: 0x0b1220, atmosphere: 0x00c2e0,
+    ring: 0x1f4fff, particles: 0x00c2e0, ambient: 0xffffff, ambientIntensity: 1.1, key: 0x1f4fff, fill: 0x00c2e0,
+  },
+  dark: {
+    background: 0x0a0a0a, star: 0xffffff, moon: 0xf1f3f7, moonEmissive: 0x20242c, atmosphere: 0x22d3ee,
+    ring: 0x22d3ee, particles: 0x7fe7f5, ambient: 0x9fb8ff, ambientIntensity: 0.5, key: 0x22d3ee, fill: 0xffffff,
+  },
+};
+const currentPalette = () => PALETTES[document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"];
 
 // Fond 3D plein écran (lune, anneau, étoiles) et « voyage » de la caméra. Code copié tel quel de
 // l'ancienne App.jsx ; la seule différence est que la fin du voyage appelle `onArrived` au lieu de
@@ -14,7 +30,8 @@ export default function MoonScene({ onArrived }) {
     const mount = mountRef.current;
     if (!mount) return;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x000008);
+    const palette = currentPalette();
+    scene.background = new THREE.Color(palette.background);
 
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.position.z = 80;
@@ -28,27 +45,27 @@ export default function MoonScene({ onArrived }) {
     const pos = new Float32Array(6000);
     for (let i = 0; i < 6000; i++) pos[i] = (Math.random() - 0.5) * 400;
     starsGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    scene.add(new THREE.Points(starsGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.3 })));
+    const stars = new THREE.Points(starsGeo, new THREE.PointsMaterial({ color: palette.star, size: 0.3 }));
+    scene.add(stars);
 
-    // LUNE — couleur réaliste (blanc argenté légèrement chaud), le violet reste dans l'ambiance
-    // autour (atmosphère + anneau ci-dessous), pas sur l'astre lui-même.
+    // LUNE — blanc argenté ; l'atmosphère et l'anneau ci-dessous portent le bleu / cyan.
     const moon = new THREE.Mesh(
       new THREE.SphereGeometry(12, 64, 64),
-      new THREE.MeshPhongMaterial({ color: 0xE8E4D8, emissive: 0x2a2620, shininess: 25 })
+      new THREE.MeshPhongMaterial({ color: palette.moon, emissive: palette.moonEmissive, shininess: 25 })
     );
     scene.add(moon);
 
     // ATMOSPHÈRE
     const atmos = new THREE.Mesh(
       new THREE.SphereGeometry(13.5, 64, 64),
-      new THREE.MeshPhongMaterial({ color: 0x9B59B6, transparent: true, opacity: 0.12, side: THREE.FrontSide })
+      new THREE.MeshPhongMaterial({ color: palette.atmosphere, transparent: true, opacity: 0.12, side: THREE.FrontSide })
     );
     scene.add(atmos);
 
     // ANNEAU
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(17, 0.25, 16, 100),
-      new THREE.MeshBasicMaterial({ color: 0x9B59B6, transparent: true, opacity: 0.35 })
+      new THREE.MeshBasicMaterial({ color: palette.ring, transparent: true, opacity: 0.35 })
     );
     ring.rotation.x = Math.PI / 3;
     scene.add(ring);
@@ -64,15 +81,16 @@ export default function MoonScene({ onArrived }) {
       pPos[i * 3 + 2] = Math.sin(a) * r;
     }
     pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
-    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xB39DDB, size: 0.12, transparent: true, opacity: 0.7 }));
+    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: palette.particles, size: 0.12, transparent: true, opacity: 0.7 }));
     scene.add(particles);
 
     // LUMIÈRES
-    scene.add(new THREE.AmbientLight(0x7B2FBE, 0.5));
-    const light1 = new THREE.PointLight(0x9B59B6, 2, 100);
+    const ambient = new THREE.AmbientLight(palette.ambient, palette.ambientIntensity);
+    scene.add(ambient);
+    const light1 = new THREE.PointLight(palette.key, 2, 100);
     light1.position.set(30, 30, 30);
     scene.add(light1);
-    const light2 = new THREE.PointLight(0xffffff, 1, 100);
+    const light2 = new THREE.PointLight(palette.fill, 1, 100);
     light2.position.set(-20, -20, 20);
     scene.add(light2);
 
@@ -110,7 +128,25 @@ export default function MoonScene({ onArrived }) {
       renderer.setSize(window.innerWidth, window.innerHeight);
     };
     window.addEventListener("resize", resize);
+
+    // Le thème peut changer pendant que la scène tourne (réglage ou autre onglet de la page).
+    const onThemeChange = () => {
+      const p = currentPalette();
+      scene.background.set(p.background);
+      stars.material.color.set(p.star);
+      moon.material.color.set(p.moon);
+      moon.material.emissive.set(p.moonEmissive);
+      atmos.material.color.set(p.atmosphere);
+      ring.material.color.set(p.ring);
+      particles.material.color.set(p.particles);
+      ambient.color.set(p.ambient);
+      ambient.intensity = p.ambientIntensity;
+      light1.color.set(p.key);
+      light2.color.set(p.fill);
+    };
+    window.addEventListener(THEME_EVENT, onThemeChange);
     return () => {
+      window.removeEventListener(THEME_EVENT, onThemeChange);
       window.removeEventListener("resize", resize);
       cancelAnimationFrame(rafId);
       if (mount.contains(renderer.domElement)) mount.removeChild(renderer.domElement);

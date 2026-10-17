@@ -65,8 +65,8 @@ export default function PricingSection({ t }) {
                       position: "relative",
                       display: "flex",
                       flexDirection: "column",
-                      border: plan.featured ? "1px solid rgba(155,89,182,0.9)" : cardStyle.border,
-                      boxShadow: plan.featured ? "0 0 40px rgba(123,47,190,0.35)" : "none",
+                      border: plan.featured ? "1px solid var(--accent)" : cardStyle.border,
+                      boxShadow: plan.featured ? "0 0 40px rgba(var(--accent-rgb),0.22)" : "none",
                     }}
                   >
                     {plan.featured && (
@@ -76,28 +76,28 @@ export default function PricingSection({ t }) {
                           top: -14,
                           left: "50%",
                           transform: "translateX(-50%)",
-                          background: "linear-gradient(135deg,#7B2FBE,#9B59B6)",
-                          color: "#fff",
+                          background: "linear-gradient(135deg,var(--accent),var(--accent-soft))",
+                          color: "var(--accent-contrast)",
                           fontSize: 10,
                           fontWeight: "bold",
                           letterSpacing: 3,
                           padding: "6px 18px",
                           borderRadius: 20,
-                          boxShadow: "0 0 20px rgba(123,47,190,0.7)",
+                          boxShadow: "0 0 20px rgba(var(--accent-2-rgb),0.45)",
                         }}
                       >
                         {t("home_plan_pro_badge")}
                       </span>
                     )}
-                    <h3 style={{ color: "#fff", fontSize: 16, letterSpacing: 3, marginTop: plan.featured ? 10 : 0, marginBottom: 12 }}>
+                    <h3 style={{ color: "var(--text)", fontSize: 16, letterSpacing: 3, marginTop: plan.featured ? 10 : 0, marginBottom: 12 }}>
                       {plan.name}
                     </h3>
-                    <p style={{ fontSize: 30, fontWeight: "bold", color: "#fff", marginBottom: 4 }}>
+                    <p style={{ fontSize: 30, fontWeight: "bold", color: "var(--text)", marginBottom: 4 }}>
                       {plan.price}
-                      <span style={{ fontSize: 13, fontWeight: "normal", color: "rgba(255,255,255,0.5)" }}>{plan.period}</span>
+                      <span style={{ fontSize: 13, fontWeight: "normal", color: "var(--text-muted)" }}>{plan.period}</span>
                     </p>
-                    <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, marginBottom: 22 }}>{plan.tagline}</p>
-                    <ul style={{ listStyle: "none", padding: 0, margin: "0 0 28px", color: "rgba(255,255,255,0.7)", fontSize: 13, lineHeight: 2.1, textAlign: "left", flex: 1 }}>
+                    <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 22 }}>{plan.tagline}</p>
+                    <ul style={{ listStyle: "none", padding: 0, margin: "0 0 28px", color: "var(--text)", fontSize: 13, lineHeight: 2.1, textAlign: "left", flex: 1 }}>
                       {plan.features.map((feature) => (
                         <li key={feature}>✦ {feature}</li>
                       ))}
@@ -112,7 +112,7 @@ export default function PricingSection({ t }) {
                   </div>
                 ))}
               </div>
-              <p style={{ textAlign: "center", color: "rgba(255,255,255,0.35)", fontSize: 11, letterSpacing: 1, marginTop: 35 }}>
+              <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: 11, letterSpacing: 1, marginTop: 35 }}>
                 {t("home_pricing_note")}
               </p>
             </section>

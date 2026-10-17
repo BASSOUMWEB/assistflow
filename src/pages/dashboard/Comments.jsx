@@ -184,7 +184,7 @@ function TikTokCommentsPanel() {
 
               {comment.reply_draft ? (
                 <div className="comment-reply-draft">
-                  <p>💜 {comment.reply_draft}</p>
+                  <p>💙 {comment.reply_draft}</p>
                   <div className="comment-reply-actions">
                     <button type="button" onClick={() => handleCopyDraft(comment.id, comment.reply_draft)}>
                       {copiedId === comment.id ? 'Copié ✓' : 'Copier'}
@@ -209,7 +209,7 @@ function TikTokCommentsPanel() {
                   onClick={() => handleSuggestReply(comment.id)}
                   disabled={draftingId === comment.id}
                 >
-                  {draftingId === comment.id ? 'LUNA rédige…' : '💜 Suggérer une réponse'}
+                  {draftingId === comment.id ? 'LUNA rédige…' : '💙 Suggérer une réponse'}
                 </button>
               )}
             </li>
@@ -345,7 +345,7 @@ function InstagramPanel() {
                 <p className="dashboard-note">✅ Réponse publiée : {comment.reply_text}</p>
               ) : comment.reply_text ? (
                 <div className="comment-reply-draft">
-                  <p>💜 {comment.reply_text}</p>
+                  <p>💙 {comment.reply_text}</p>
                   <div className="comment-reply-actions">
                     <button
                       type="button"
@@ -370,7 +370,7 @@ function InstagramPanel() {
                   onClick={() => handleSuggestReply(comment.id)}
                   disabled={draftingId === comment.id}
                 >
-                  {draftingId === comment.id ? 'LUNA rédige…' : '💜 Suggérer une réponse'}
+                  {draftingId === comment.id ? 'LUNA rédige…' : '💙 Suggérer une réponse'}
                 </button>
               )}
             </li>

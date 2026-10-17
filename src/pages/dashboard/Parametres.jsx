@@ -9,6 +9,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { validateEmail, validatePassword } from '../../utils/validation'
 import { excludeMaleVoices } from '../../utils/voiceGender'
+import useTheme from '../../hooks/useTheme'
 import { PRICING_PLANS } from '../../data/services'
 
 const PLAN_LABELS = { free: 'Gratuit', starter: 'Starter', pro: 'Pro', business: 'Business' }
@@ -48,6 +49,7 @@ export default function Parametres() {
   const signOut = useAuthStore((s) => s.signOut)
   const fetchProfile = useAuthStore((s) => s.fetchProfile)
   const { lang, setLang } = useLanguage()
+  const { theme, setTheme } = useTheme()
 
   const [firstName, setFirstName] = useState(profile?.first_name ?? '')
   const [email, setEmail] = useState(session?.user?.email ?? '')
@@ -482,21 +484,30 @@ export default function Parametres() {
 
       <section className="settings-section">
         <h3>Thème</h3>
-        <div className="theme-choice">
-          <button type="button" className="active">
+        <div className="theme-choice" role="group" aria-label="Thème">
+          <button
+            type="button"
+            className={theme === 'light' ? 'active' : ''}
+            aria-pressed={theme === 'light'}
+            onClick={() => setTheme('light')}
+          >
+            ☀️ Blanc
+          </button>
+          <button
+            type="button"
+            className={theme === 'dark' ? 'active' : ''}
+            aria-pressed={theme === 'dark'}
+            onClick={() => setTheme('dark')}
+          >
             🌙 Sombre
           </button>
-          <button type="button" disabled title="Bientôt disponible">
-            ☀️ Clair (bientôt)
-          </button>
         </div>
-        <p className="dashboard-note">
-          Le thème clair demande une adaptation complète des couleurs sur tout le site pour rester lisible et
-          fidèle à l'identité noir et blanc — pas encore fait proprement, pour ne rien casser en attendant.
-        </p>
+        <p className="dashboard-note">Le mode blanc est le mode par défaut. Ton choix est conservé sur cet appareil.</p>
       </section>
 
-      <section className="settings-section">
+      {/* Masquée : la palette est désormais unique (bleu électrique + cyan). Logique conservée pour
+          ne rien supprimer ; l'ancien choix de couleur n'a plus d'effet visuel. */}
+      <section className="settings-section" hidden>
         <h3>Couleur d'accentuation</h3>
         <div className="accent-swatches">
           {ACCENT_SWATCHES.map((swatch) => (

@@ -205,12 +205,12 @@ export default function Luna() {
   const ATTACHMENT_ERROR_MESSAGES = {
     type:
       lang === 'en'
-        ? "This file type isn't supported yet — try a JPG, PNG, WEBP image or a PDF. 💜"
-        : "Ce type de fichier n'est pas encore pris en charge — essaie une image JPG, PNG, WEBP ou un PDF. 💜",
+        ? "This file type isn't supported yet — try a JPG, PNG, WEBP image or a PDF. 💙"
+        : "Ce type de fichier n'est pas encore pris en charge — essaie une image JPG, PNG, WEBP ou un PDF. 💙",
     size:
       lang === 'en'
-        ? "This file is too large (max 5 MB). Could you send a lighter one? 💜"
-        : "Ce fichier est trop lourd (5 Mo maximum). Tu peux m'en envoyer un plus léger ? 💜",
+        ? "This file is too large (max 5 MB). Could you send a lighter one? 💙"
+        : "Ce fichier est trop lourd (5 Mo maximum). Tu peux m'en envoyer un plus léger ? 💙",
   }
 
   const handleFileSelect = async (event) => {
@@ -1117,10 +1117,10 @@ export default function Luna() {
           messagesLimit - messagesCount <= 2 && (
             <p className="luna-limit-reminder">
               {lang === 'en'
-                ? `${messagesLimit - messagesCount} message${messagesLimit - messagesCount > 1 ? 's' : ''} left today 💜`
+                ? `${messagesLimit - messagesCount} message${messagesLimit - messagesCount > 1 ? 's' : ''} left today 💙`
                 : messagesLimit - messagesCount === 1
-                  ? "Plus qu'1 message aujourd'hui 💜"
-                  : `Plus que ${messagesLimit - messagesCount} messages aujourd'hui 💜`}
+                  ? "Plus qu'1 message aujourd'hui 💙"
+                  : `Plus que ${messagesLimit - messagesCount} messages aujourd'hui 💙`}
             </p>
           )}
       </div>

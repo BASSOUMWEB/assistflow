@@ -1,7 +1,7 @@
 export const SERVICE_MODES = [
   {
     id: 'amie',
-    icon: '💜',
+    icon: '💙',
     title: 'Amie personnelle',
     description:
       "LUNA devient votre confidente au quotidien : elle organise votre vie, vous rappelle l'essentiel et vous accompagne avec bienveillance, à toute heure.",

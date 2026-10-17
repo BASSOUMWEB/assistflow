@@ -78,8 +78,8 @@ export default function Tarifs() {
 
       <p className="page-hero-subtitle" style={{ textAlign: 'center' }}>
         {lang === 'en'
-          ? 'Simple, fast payment — instructions sent by email 💜'
-          : 'Paiement simple et rapide — instructions envoyées par email 💜'}
+          ? 'Simple, fast payment — instructions sent by email 💙'
+          : 'Paiement simple et rapide — instructions envoyées par email 💙'}
       </p>
 
       {modalPlan && session && (

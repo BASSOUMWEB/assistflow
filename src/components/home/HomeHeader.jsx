@@ -3,7 +3,7 @@
 // Barre de navigation fixe : logo, ancres, bascule FR/EN.
 export default function HomeHeader({ t, lang, setLang }) {
   return (
-          <header style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 28, padding: "11px 30px", background: "rgba(0,0,8,0.55)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(123,47,190,0.25)" }}>
+          <header style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 28, padding: "11px 30px", background: "rgba(var(--bg-rgb),0.85)", backdropFilter: "blur(12px)", borderBottom: "1px solid var(--border)" }}>
             <img
               src="/logo.png"
               alt="ASSISTFLOW AI"

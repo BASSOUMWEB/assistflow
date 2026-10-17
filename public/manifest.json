@@ -4,8 +4,8 @@
   "description": "LUNA, votre assistante intelligente ASSISTFLOW AI.",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#05061a",
-  "theme_color": "#7b2fbe",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "lang": "fr",
   "icons": [
     { "src": "/logo.webp", "sizes": "any", "type": "image/webp", "purpose": "any" },

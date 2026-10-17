@@ -32,12 +32,12 @@ export default function Home({ initialShowContent = false }) {
   };
 
   return (
-    <div style={{ width: "100%", minHeight: "100vh", position: "relative", background: "#000010", fontFamily: "Georgia" }}>
+    <div style={{ width: "100%", minHeight: "100vh", position: "relative", background: "var(--bg)", fontFamily: "var(--font-sans)" }}>
       {/* Fond 3D fixe */}
       <MoonScene onArrived={handleArrived} />
 
       {notif && (
-        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: "rgba(123,47,190,0.9)", border: "1px solid #9B59B6", borderRadius: 30, padding: "8px 24px", color: "#fff", fontSize: 12, letterSpacing: 3, zIndex: 9999 }}>
+        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: "var(--accent)", border: "1px solid var(--accent-2)", borderRadius: 30, padding: "8px 24px", color: "var(--accent-contrast)", fontSize: 12, letterSpacing: 3, zIndex: 9999 }}>
           ✦ LUNA parle... ✦
         </div>
       )}

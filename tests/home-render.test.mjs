@@ -1,7 +1,9 @@
 // Lancer : node --test tests/home-render.test.mjs
 //
-// Prouve que la page d'accueil refactorée produit EXACTEMENT le même HTML que l'ancienne App.jsx
-// (copie de sécurité src/App.jsx.backup) : même texte, mêmes tarifs, mêmes liens, mêmes styles.
+// Prouve que la page d'accueil refactorée garde EXACTEMENT la même structure que l'ancienne App.jsx
+// (copie de sécurité src/App.jsx.backup) : mêmes balises, mêmes textes, mêmes tarifs, mêmes liens, mêmes
+// classes. Seuls les STYLES (attributs style="" et bloc <style>) ont le droit de différer depuis la
+// refonte blanche, plus l'icône 💜 devenue 💙 (plus de violet).
 // Méthode : rendu côté serveur (React + serveur Vite en mode SSR) des deux versions, avec le contenu
 // forcé visible, en français et en anglais, puis comparaison caractère par caractère.
 //
@@ -35,7 +37,7 @@ before(async () => {
 
   // L'original, copié depuis le fichier de sécurité, avec UNE seule modification : le contenu est
   // visible dès le premier rendu (sinon il n'apparaît qu'après l'animation de caméra, côté navigateur).
-  const originalSource = fs.readFileSync(path.join(root, 'src', 'App.jsx.backup'), 'utf8')
+  const originalSource = fs.readFileSync(path.join(root, 'src', 'App.jsx.backup'), 'utf8').replace(/\r\n/g, '\n')
   const forced = originalSource.replace('useState(false);\n  const [notif', 'useState(true);\n  const [notif')
   assert.notEqual(forced, originalSource, 'le remplacement de showContent doit avoir eu lieu')
   fs.writeFileSync(TMP_ORIGINAL, forced)
@@ -60,16 +62,23 @@ after(async () => {
   }
 })
 
+// Retire ce qui relève de l'apparence : attributs style="…", bloc <style>, et 💜 → 💙.
+const structure = (html) =>
+  html
+    .replace(/<style>[\s\S]*?<\/style>/g, '<style/>')
+    .replace(/ style="[^"]*"/g, '')
+    .replace(/💜/g, '💙')
+
 const render = (Component, props = {}) =>
   renderToStaticMarkup(React.createElement(LanguageProvider, null, React.createElement(Component, props)))
 
 for (const lang of ['fr', 'en']) {
-  test(`accueil (${lang}) : HTML identique à l'ancienne App.jsx`, () => {
+  test(`accueil (${lang}) : même structure, textes, liens et classes que l'ancienne App.jsx`, () => {
     currentLang = lang
     const before = render(Original)
     const after = render(Refactored, { initialShowContent: true })
     assert.ok(before.length > 5000, 'le contenu complet doit être rendu (sinon le test ne prouve rien)')
-    assert.equal(after, before)
+    assert.equal(structure(after), structure(before))
   })
 }
 
@@ -85,4 +94,11 @@ test('accueil : tarifs affichés inchangés (Starter gratuit / Pro 5 000 FCFA / 
   assert.ok(html.includes('Gratuit'))
   assert.ok(html.includes('5 000 FCFA'))
   assert.ok(html.includes('15 000 FCFA'))
+})
+
+test('accueil : plus aucune couleur violette dans le HTML rendu (mode clair et sombre partagent les jetons)', () => {
+  currentLang = 'fr'
+  const html = render(Refactored, { initialShowContent: true })
+  assert.ok(!/123,\s*47,\s*190|155,\s*89,\s*182|#7b2fbe|#9b59b6|#b39ddb/i.test(html), 'couleur violette trouvée')
+  assert.ok(!html.includes('💜'))
 })

@@ -37,8 +37,8 @@ export default function ComingSoonBadge({ feature }) {
             </button>
             <p className="coming-soon-text">
               {lang === 'en'
-                ? 'This feature is coming soon! LUNA learns something new every day 💜'
-                : 'Cette fonctionnalité arrive bientôt ! LUNA apprend chaque jour de nouvelles choses 💜'}
+                ? 'This feature is coming soon! LUNA learns something new every day 💙'
+                : 'Cette fonctionnalité arrive bientôt ! LUNA apprend chaque jour de nouvelles choses 💙'}
             </p>
             {status === 'sent' ? (
               <p className="coming-soon-thanks">{lang === 'en' ? "You're on the list!" : 'Vous êtes sur la liste !'}</p>

@@ -12,7 +12,7 @@
 //  - Les textes décrivant les offres (home_plan_*, home_pricing_*) sont une traduction fidèle du
 //    français ; les PRIX sont recopiés tels quels (jamais modifiés). À faire confirmer par Hawa
 //    (règle ASSISTFLOW : toute question tarifaire passe par elle) avant publication.
-//  - Les émojis (💜) sont conservés tels quels depuis le texte français.
+//  - Les émojis (💙, 💜 remplacé par 💙 : plus de violet) sont conservés tels quels depuis le texte français.
 //
 // Les clés sont identiques à celles de TRANSLATIONS.fr ; le test tests/translations-es.test.mjs le vérifie.
 
@@ -105,7 +105,7 @@ export const ES_TRANSLATIONS_DRAFT = {
   home_plan_business_feature_4: 'Detección avanzada de oportunidades',
   home_plan_business_feature_5: 'Acompañamiento dedicado',
   home_plan_business_cta: 'ELEGIR BUSINESS',
-  home_pricing_note: 'Pago sencillo y rápido — instrucciones enviadas por correo 💜',
+  home_pricing_note: 'Pago sencillo y rápido — instrucciones enviadas por correo 💙',
 
   home_who_title: 'QUIÉNES SOMOS',
   home_who_sub: 'ASSISTFLOW AI',
@@ -158,7 +158,7 @@ export const ES_TRANSLATIONS_DRAFT = {
   luna_hands_free_label: '🎙️ Modo manos libres',
   luna_hands_free_wake: 'Escuchando «Hey LUNA»…',
   luna_hands_free_active: 'Te escucho…',
-  luna_no_mic: 'No te oigo — revisa tu micrófono o escríbeme abajo 💜',
+  luna_no_mic: 'No te oigo — revisa tu micrófono o escríbeme abajo 💙',
   luna_welcome: 'Hola, soy LUNA. Háblame, o escríbeme si lo prefieres.',
   luna_error_fallback: 'Lo siento, no he podido responder, inténtalo de nuevo.',
 }
