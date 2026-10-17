@@ -82,6 +82,60 @@ export const TOOLS = [
       required: ['key', 'value'],
     },
   },
+  {
+    name: 'create_appointment',
+    description:
+      "Prend un rendez-vous pour l'utilisateur (ex: réservation restaurant, rendez-vous pro) quand il te le demande. " +
+      "Pour un usage professionnel (ex: un restaurant qui note une réservation cliente), remplis customer_name/" +
+      'customer_phone/party_size si ces informations sont données.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'Ex: "Dîner au Baobab", "RDV dentiste", "Réservation table"' },
+        starts_at: { type: 'string', description: 'Date et heure ISO 8601' },
+        location: { type: 'string', description: 'Lieu, optionnel' },
+        customer_name: { type: 'string', description: "Nom du client, si différent de l'utilisateur (usage pro)" },
+        customer_phone: { type: 'string', description: 'Téléphone du client, optionnel' },
+        party_size: { type: 'integer', description: 'Nombre de personnes, optionnel (ex: réservation restaurant)' },
+        notes: { type: 'string', description: 'Toute précision utile, optionnel' },
+      },
+      required: ['title', 'starts_at'],
+    },
+  },
+  {
+    name: 'list_appointments',
+    description:
+      "Liste les prochains rendez-vous de l'utilisateur quand il demande son planning, ou pour vérifier une " +
+      'disponibilité avant de proposer un nouveau créneau.',
+    input_schema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'cancel_appointment',
+    description:
+      "Annule un rendez-vous existant. Appelle TOUJOURS list_appointments d'abord si tu n'as pas déjà " +
+      "l'appointment_id exact dans la conversation en cours — ne devine jamais un identifiant.",
+    input_schema: {
+      type: 'object',
+      properties: {
+        appointment_id: { type: 'string', description: 'id exact renvoyé par list_appointments' },
+      },
+      required: ['appointment_id'],
+    },
+  },
+  {
+    name: 'create_opportunity',
+    description:
+      "Enregistre une opportunité d'affaires (piste commerciale, demande de devis, partenariat...) mentionnée par l'utilisateur.",
+    input_schema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string' },
+        source: { type: 'string', description: 'Ex: "Instagram", "TikTok", "bouche à oreille"' },
+        description: { type: 'string', description: 'Optionnel' },
+      },
+      required: ['title'],
+    },
+  },
 ]
 
 export function isAnthropicAvailable(): boolean {

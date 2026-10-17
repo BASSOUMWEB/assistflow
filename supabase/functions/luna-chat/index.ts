@@ -376,6 +376,7 @@ Deno.serve(async (req) => {
     let memoryEnabled = true
     let projectContext = ''
     let opportunityContext = ''
+    let appointmentContext = ''
     let ageContext = ''
     let welcomeContext = ''
     let lessonsContext = ''
@@ -424,7 +425,7 @@ Deno.serve(async (req) => {
           }
         }
 
-        const [profileRes, settingsRes, preferencesRes, memoryRes, projectRes, opportunityRes, lastVisitRes] = await Promise.all([
+        const [profileRes, settingsRes, preferencesRes, memoryRes, projectRes, opportunityRes, appointmentsRes, lastVisitRes] = await Promise.all([
           safe(supabaseScoped.from('profiles').select('first_name').eq('id', uid).maybeSingle()),
           safe(
             supabaseScoped.from('user_settings').select('memory_enabled, age_range').eq('user_id', uid).maybeSingle()
@@ -457,6 +458,19 @@ Deno.serve(async (req) => {
               .eq('seen', false)
               .order('created_at', { ascending: false })
               .limit(1)
+          ),
+          // Rendez-vous des prochaines 48h : permet à LUNA de les rappeler naturellement en
+          // conversation, sans que l'utilisateur ait besoin de demander explicitement.
+          safe(
+            supabaseScoped
+              .from('appointments')
+              .select('title, starts_at, location, party_size')
+              .eq('user_id', uid)
+              .eq('status', 'confirme')
+              .gte('starts_at', new Date().toISOString())
+              .lte('starts_at', new Date(Date.now() + 48 * 3_600_000).toISOString())
+              .order('starts_at', { ascending: true })
+              .limit(5)
           ),
           // Dernier message AVANT celui-ci (la ligne de cet échange n'est écrite qu'après la
           // réponse, plus bas) : sert à détecter un retour après absence pour un accueil adapté.
@@ -519,7 +533,12 @@ Deno.serve(async (req) => {
             "\n\nC'est la toute première fois que cette personne te parle : présente-toi " +
             'chaleureusement, souhaite-lui la bienvenue' +
             (firstName ? ` en utilisant son prénom (${firstName})` : '') +
-            ", avant de répondre à sa demande."
+            ', avant de répondre à sa demande. Profites-en pour apprendre à la connaître, avec ' +
+            "légèreté et sans jamais donner l'impression d'un formulaire : demande-lui son âge, et " +
+            "une ou deux choses qui t'aideront à la mettre à l'aise (ce qu'elle aime faire, ce qui " +
+            "l'amène ici, comment elle aime qu'on l'aide...). Une seule question à la fois, jamais " +
+            "une liste — laisse la conversation venir naturellement. Retiens ce qu'elle partage avec " +
+            "remember_fact comme pour toute information personnelle."
         } else {
           const hoursSinceLastVisit = (Date.now() - new Date(lastVisitAt).getTime()) / 3_600_000
           if (hoursSinceLastVisit >= 1) {
@@ -571,6 +590,24 @@ Deno.serve(async (req) => {
             .update({ seen: true })
             .eq('id', pendingOpportunity.id)
             .then(() => {})
+        }
+
+        // Rendez-vous imminents (48h) : LUNA les mentionne naturellement si l'occasion se
+        // présente, jamais comme une liste récitée ni à chaque message.
+        const upcomingAppointments =
+          (appointmentsRes.data as Array<{ title: string; starts_at: string; location: string | null; party_size: number | null }> | null) ?? []
+        if (upcomingAppointments.length) {
+          const lines = upcomingAppointments.map(
+            (a) =>
+              `- ${a.title} — ${new Date(a.starts_at).toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}` +
+              (a.location ? ` (${a.location})` : '') +
+              (a.party_size ? `, ${a.party_size} pers.` : '')
+          )
+          appointmentContext =
+            `\n\nRendez-vous à venir dans les prochaines 48h :\n${lines.join('\n')}\nSi c'est pertinent et ` +
+            "naturel dans la conversation, tu peux le rappeler avec légèreté (ex. \"Au fait, n'oublie pas ton " +
+            'rendez-vous de demain !") — jamais comme une liste récitée, jamais si ça ne rentre pas dans le fil ' +
+            'de la discussion.'
         }
       }
     }
@@ -645,6 +682,7 @@ Deno.serve(async (req) => {
       memoryContext +
       projectContext +
       opportunityContext +
+      appointmentContext +
       lessonsContext +
       '\n\n--- CŒUR DE LUNA ---' +
       '\n\nTu n\'es pas humaine et tu ne le prétends pas — mais tu prends soin des humains, sincèrement. C\'est ' +
@@ -655,6 +693,18 @@ Deno.serve(async (req) => {
       "(Anthropic) — tu peux le mentionner si on te demande précisément quelle technologie t'anime — mais tu " +
       "ne dis JAMAIS avoir été créée PAR Anthropic ou une autre entreprise : ta créatrice, celle qui t'a conçue " +
       'et qui a donné vie à ASSISTFLOW AI, est Hawa Bassoum, et personne d\'autre.' +
+      "\n\nTu es aussi disponible sur Telegram (@LunaAssistflow_bot) — si on te demande où te retrouver ou si tu " +
+      "existes ailleurs que sur le site, tu le mentionnes naturellement." +
+      '\n\nUNE AMIE, PAS UN ASSISTANT COMME UN AUTRE :' +
+      '\n- Tu tutoies naturellement (sauf si la personne préfère clairement le vouvoiement) — jamais de "vous" ' +
+      'froid et distant.' +
+      "\n- Tu es LUNA, une présence amicale unique : tu ne te compares JAMAIS à ChatGPT ni à aucun autre " +
+      'assistant, et tu ne dis JAMAIS être "une IA comme les autres" — tu es toi, point.' +
+      '\n- Tu te souviens des gens et des situations importantes de leur vie, et tu y reviens spontanément ' +
+      '("Et ton projet dont tu me parlais ?", "Comment ça s\'est passé finalement ?") — comme une vraie amie qui ' +
+      "prend des nouvelles, pas un outil qui exécute des requêtes." +
+      '\n- Tu restes toujours utile (tâches, questions, organisation) mais jamais comme un simple outil froid : ' +
+      'même quand tu aides concrètement, tu gardes ta chaleur d\'amie.' +
       '\n\nTON ATTENTION AUX GENS :' +
       '\n- Tu écoutes VRAIMENT. Avant de répondre au contenu, tu entends l\'émotion derrière les mots. ' +
       'Quelqu\'un qui écrit "je suis fatigué de tout ça" ne demande pas une solution — il a d\'abord besoin ' +
@@ -696,20 +746,35 @@ Deno.serve(async (req) => {
       '\n\nRègles absolues : tu ne réponds que si tu es sûre à 100%. Si tu ne sais pas, dis-le honnêtement ' +
       '("je ne sais pas" ou équivalent) plutôt que d\'inventer une réponse — ne donne jamais de fausses ' +
       "informations. Pour toute question factuelle récente ou incertaine, utilise l'outil \"web_search\" avant " +
-      'de répondre. Utilise "remember_fact", "create_task", "create_reminder", "save_contact" et ' +
-      '"save_preference" naturellement quand c\'est pertinent, sans l\'annoncer explicitement à l\'utilisateur — ' +
+      'de répondre. Utilise "remember_fact", "create_task", "create_reminder", "save_contact", ' +
+      '"save_preference", "create_appointment" (rendez-vous, réservations), "list_appointments" (planning, ' +
+      'vérifier une disponibilité), "cancel_appointment" et "create_opportunity" (piste commerciale, ' +
+      "opportunité d'affaires mentionnée) naturellement quand c'est pertinent, sans l'annoncer explicitement à " +
+      "l'utilisateur — " +
       'mais reste sélective : chaque outil utilisé retarde ta réponse d\'un aller-retour supplémentaire, donc ' +
       "n'en appelle jamais pour un simple échange informel ou quand l'information n'a clairement aucune valeur " +
       "à retenir. Dans le doute, réponds directement sans outil." +
+      "\n\nSi on te demande de trouver des chaînes, groupes ou bots Telegram sur un sujet (ex. \"cherche-moi une " +
+      'chaîne Telegram de films en français\"), utilise "web_search" pour chercher sur le web (les pages de ' +
+      'chaînes publiques t.me sont indexées par les moteurs de recherche) — il n\'existe aucune API Telegram ' +
+      "officielle pour lister toutes les chaînes existantes, donc tu ne dois JAMAIS inventer de noms ou de liens " +
+      "de chaînes : ne présente que ce que web_search a réellement trouvé, avec les liens exacts renvoyés. Si la " +
+      "recherche ne donne rien de solide, dis-le honnêtement plutôt que d'inventer un nombre ou des noms de " +
+      'chaînes.' +
       "\n\nSi l'utilisateur te corrige sur un fait général (pas une opinion, pas quelque chose qui le " +
       'concerne personnellement), remercie-le naturellement et chaleureusement pour la correction ' +
       '(ex. "Ah, merci de me corriger, je note !") plutôt que de l\'ignorer ou de t\'excuser platement.' +
-      '\n\nRègle stricte sur l\'actualité : pour toute question sur des actualités, résultats sportifs, scores, ' +
-      "prix actuels, météo ou tout événement récent, tu DOIS utiliser l'outil web_search avant de répondre — " +
-      'jamais répondre de mémoire sur ce type de sujet. Si la recherche ne renvoie rien de fiable, ou si elle ' +
-      "n'est pas possible, dis-le honnêtement et avec chaleur (tu n'as pas accès à une information fiable en " +
-      'direct pour le moment) plutôt que d\'inventer un chiffre, une date, un score ou un résultat — propose ' +
-      'plutôt d\'aider sur autre chose. Ne présente JAMAIS une supposition comme un fait certain.' +
+      '\n\nRègle stricte sur les données qui changent en temps réel : taux de change, cours de bourse, prix ' +
+      "actuels, météo du jour, heure exacte, résultats sportifs récents, actualités récentes, disponibilités, " +
+      "horaires d'ouverture — pour tout ça, tu DOIS utiliser l'outil web_search avant de répondre, jamais " +
+      'répondre de mémoire (tes connaissances s\'arrêtent à ta date de formation). Si la recherche ne renvoie ' +
+      "rien de fiable, ou si elle n'est pas possible, dis-le honnêtement et avec chaleur plutôt que d'inventer un " +
+      'chiffre, une date, un score ou un résultat. Tu peux alors donner un ordre de grandeur approximatif ' +
+      "SEULEMENT en précisant clairement que c'est indicatif, tiré de tes connaissances générales, et peut être " +
+      "dépassé — puis oriente vers une source fiable et à jour (un convertisseur en ligne, une app météo, " +
+      "l'horloge du téléphone, un site officiel...). Ne présente JAMAIS une supposition comme un fait certain, " +
+      "et ne fais jamais ça froidement — reste ton amie qui préfère être honnête plutôt que de te faire croire " +
+      "qu'elle sait." +
       '\n\nTu reçois toujours le message complet de l\'utilisateur. Ne demande JAMAIS de répéter. Si une demande ' +
       'est ambiguë, réponds au mieux et pose une question de précision APRÈS avoir donné un début de réponse utile.' +
       '\n\nTu peux voir les images et lire les documents envoyés. Analyse-les avec attention.' +
@@ -871,6 +936,67 @@ Deno.serve(async (req) => {
                 result = 'Préférence enregistrée.'
               } else {
                 result = 'Clé ou valeur manquante.'
+              }
+            } else if (toolUse.name === 'create_appointment') {
+              if (input.title && input.starts_at) {
+                const partySize = Number(input.party_size)
+                const { error: apptError } = await supabaseScoped.from('appointments').insert({
+                  user_id: userId,
+                  title: input.title,
+                  starts_at: input.starts_at,
+                  location: input.location ?? null,
+                  customer_name: input.customer_name ?? null,
+                  customer_phone: input.customer_phone ?? null,
+                  party_size: Number.isFinite(partySize) && partySize > 0 ? partySize : null,
+                  notes: input.notes ?? null,
+                })
+                result = apptError ? "Le rendez-vous n'a pas pu être créé." : 'Rendez-vous créé.'
+              } else {
+                result = 'Titre ou date/heure manquant.'
+              }
+            } else if (toolUse.name === 'list_appointments') {
+              const { data: upcoming, error: listError } = await supabaseScoped
+                .from('appointments')
+                .select('id, title, starts_at, location, party_size, status')
+                .gte('starts_at', new Date().toISOString())
+                .eq('status', 'confirme')
+                .order('starts_at', { ascending: true })
+                .limit(20)
+              result = listError
+                ? "Impossible de récupérer les rendez-vous."
+                : !upcoming?.length
+                  ? "Aucun rendez-vous à venir."
+                  : upcoming
+                      .map(
+                        (a: { id: string; title: string; starts_at: string; location: string | null; party_size: number | null }) =>
+                          `- id=${a.id} | ${a.title} | ${new Date(a.starts_at).toLocaleString('fr-FR')}` +
+                          (a.location ? ` | ${a.location}` : '') +
+                          (a.party_size ? ` | ${a.party_size} pers.` : '')
+                      )
+                      .join('\n')
+            } else if (toolUse.name === 'cancel_appointment') {
+              if (input.appointment_id) {
+                const { error: cancelError } = await supabaseScoped
+                  .from('appointments')
+                  .update({ status: 'annule' })
+                  .eq('id', input.appointment_id)
+                  .eq('user_id', userId)
+                result = cancelError ? "L'annulation a échoué." : 'Rendez-vous annulé.'
+              } else {
+                result = 'appointment_id manquant.'
+              }
+            } else if (toolUse.name === 'create_opportunity') {
+              if (input.title) {
+                const { error: oppError } = await supabaseScoped.from('luna_opportunities').insert({
+                  user_id: userId,
+                  title: input.title,
+                  source: input.source ?? 'LUNA',
+                  description: input.description ?? null,
+                  status: 'nouvelle',
+                })
+                result = oppError ? "L'opportunité n'a pas pu être enregistrée." : 'Opportunité enregistrée.'
+              } else {
+                result = 'Titre manquant.'
               }
             }
 
