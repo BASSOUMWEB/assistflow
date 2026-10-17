@@ -18,6 +18,15 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { ANTHROPIC_API_KEY, callAnthropic, streamAnthropicRound, TOOLS } from './providers/anthropic.ts'
+import {
+  buildLanguageInstruction,
+  createRateLimiter,
+  dailyLimitMessage,
+  exceedsMaxMessageLength,
+  extractEmotion,
+  MAX_MESSAGE_LENGTH,
+  resolveChatLanguage,
+} from './logic.ts'
 
 // Routeur multi-IA (router.ts, providers/openai.ts, providers/gemini.ts) désactivé : ce
 // déploiement n'a qu'ANTHROPIC_API_KEY configurée. Anthropic est le seul et unique fournisseur
@@ -100,29 +109,14 @@ async function recordFailureAndMaybeAlert(errorMessage: string): Promise<void> {
 // c'est une défense complémentaire, pas un remplacement du rate limiting côté Supabase Auth/API Gateway.
 const RATE_LIMIT_MAX = 20
 const RATE_LIMIT_WINDOW_MS = 60_000
-const requestLog = new Map<string, number[]>()
+const rateLimiter = createRateLimiter(RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS)
 
 function isRateLimited(identifier: string): boolean {
-  const now = Date.now()
-  const timestamps = (requestLog.get(identifier) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS)
-  timestamps.push(now)
-  requestLog.set(identifier, timestamps)
-  return timestamps.length > RATE_LIMIT_MAX
+  return rateLimiter.isLimited(identifier)
 }
 
-function dailyLimitMessage(language: string): string {
-  return language === 'en'
-    ? "You've used your 10 conversations for today 💜 Come back tomorrow, or switch to Pro to keep chatting without limits."
-    : 'Tu as utilisé tes 10 conversations du jour 💜 Reviens demain, ou passe en Pro pour continuer sans limite.'
-}
-
-const EMOTION_TAG = /^\s*\[(joie|calme|soutien|pro)\]\s*/i
-
-function extractEmotion(reply: string): { text: string; emotion: string } {
-  const match = reply.match(EMOTION_TAG)
-  if (!match) return { text: reply, emotion: 'calme' }
-  return { text: reply.slice(match[0].length), emotion: match[1].toLowerCase() }
-}
+// dailyLimitMessage, extractEmotion, resolveChatLanguage, buildLanguageInstruction et
+// exceedsMaxMessageLength vivent dans ./logic.ts (logique pure, testée sans Deno ni réseau).
 
 // Détection d'opportunité : appelée UNIQUEMENT quand une vraie recherche web a eu lieu dans
 // l'échange (webSearchUsed côté appelant) — jamais à chaque message, jamais bloquant (toujours
@@ -329,7 +323,7 @@ Deno.serve(async (req) => {
   try {
     const { messages: clientMessages, language: clientLanguage, projectId, chatId, attachment } =
       await req.json()
-    const language = clientLanguage === 'en' ? 'en' : 'fr'
+    const language = resolveChatLanguage(clientLanguage)
     const authHeader = req.headers.get('authorization') ?? ''
 
     // Authentification obligatoire pour LUNA : sans ce contrôle, n'importe qui possédant la clé
@@ -356,9 +350,7 @@ Deno.serve(async (req) => {
 
     // Limite anti-abus : un message anormalement long coûte cher en tokens et n'a aucune raison
     // légitime d'être aussi volumineux dans une conversation normale.
-    const MAX_MESSAGE_LENGTH = 4000
-    const lastClientMessage = Array.isArray(clientMessages) ? clientMessages[clientMessages.length - 1] : null
-    if (typeof lastClientMessage?.content === 'string' && lastClientMessage.content.length > MAX_MESSAGE_LENGTH) {
+    if (exceedsMaxMessageLength(clientMessages)) {
       return new Response(
         JSON.stringify({ error: `Message trop long (maximum ${MAX_MESSAGE_LENGTH} caractères).` }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -665,10 +657,7 @@ Deno.serve(async (req) => {
         `par l'équipe ASSISTFLOW) :\n${lessonLines.join('\n')}`
     }
 
-    const languageInstruction =
-      language === 'en'
-        ? 'You must answer in English, regardless of the language of past messages.'
-        : "Tu dois répondre en français, quelle que soit la langue des messages précédents."
+    const languageInstruction = buildLanguageInstruction(language)
 
     const system =
       "Tu es LUNA, l'assistante IA d'ASSISTFLOW AI, créée par Hawa Bassoum. Tu es chaleureuse, intelligente, " +

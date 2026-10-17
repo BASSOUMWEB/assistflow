@@ -11,18 +11,11 @@
 import { isOpenAIAvailable, callOpenAI } from './providers/openai.ts'
 import { isGeminiAvailable, callGemini } from './providers/gemini.ts'
 
-export type Intent = 'deep' | 'creative' | 'web_search'
+import { classifyIntent, type Intent } from './intent.ts'
 
-const CREATIVE_KEYWORDS =
-  /écri(s|re|vez|t)|poème|poeme|histoire|slogan|scénario|scenario|génère|genere|invente|imagine|rédige|redige|idée créative|idee creative/i
-const WEB_SEARCH_KEYWORDS =
-  /actualité|actualite|aujourd'?hui|récent|recent|dernière|derniere|nouvelle|maintenant|en ce moment/i
-
-export function classifyIntent(message: string): Intent {
-  if (CREATIVE_KEYWORDS.test(message)) return 'creative'
-  if (WEB_SEARCH_KEYWORDS.test(message)) return 'web_search'
-  return 'deep'
-}
+// Réexport : la classification vit dans intent.ts (pure, testable sans Deno).
+export { classifyIntent }
+export type { Intent }
 
 export async function routeSimpleReply(
   intent: Intent,
