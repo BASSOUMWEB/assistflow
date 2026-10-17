@@ -9,6 +9,7 @@ import { useSEO } from '../hooks/useSEO'
 import { dashboardGreeting } from '../utils/greeting'
 import { useBassilToastStore } from '../store/bassilToastStore'
 import LunaAttachMenu from '../components/ui/LunaAttachMenu'
+import LunaCallScreen from '../components/ui/LunaCallScreen'
 
 function autoTitle(text) {
   const trimmed = text.trim().replace(/\s+/g, ' ')
@@ -31,6 +32,30 @@ function stripEmotionTag(text) {
 const STARTER_SUGGESTIONS = {
   fr: ['Résume ma journée', 'Ajoute une tâche', 'Quel est mon programme ?', 'Raconte-moi une blague'],
   en: ['Summarize my day', 'Add a task', "What's on my schedule?", 'Tell me a joke'],
+}
+
+// Idées de questions utiles à un entrepreneur, proposées par le bouton "Inspiration" de l'écran d'appel.
+const INSPIRATION_IDEAS = {
+  fr: [
+    'Comment trouver mes 10 premiers clients ?',
+    'Aide-moi à écrire un message de prospection',
+    'Comment fixer le prix de mon produit ou service ?',
+    'Quelles tâches puis-je automatiser dans mon activité ?',
+    'Prépare mon planning de la semaine',
+    'Donne-moi une idée de publication pour mes réseaux sociaux',
+    'Comment répondre à un client mécontent ?',
+    'Quels indicateurs suivre pour mon commerce ?',
+  ],
+  en: [
+    'How do I find my first 10 customers?',
+    'Help me write a prospecting message',
+    'How should I price my product or service?',
+    'Which tasks in my business can I automate?',
+    'Plan my week for me',
+    'Give me a social media post idea',
+    'How do I answer an unhappy customer?',
+    'Which metrics should I track for my business?',
+  ],
 }
 
 // Les photos iPhone brutes pèsent souvent 3-10 Mo — une fois compressées (voir compressImage
@@ -171,6 +196,10 @@ export default function Luna() {
   const fileInputRef = useRef(null)
   const cameraInputRef = useRef(null)
   const skipHistoryReloadRef = useRef(false)
+  // Écran d'appel plein écran par défaut ; "Réduire" révèle le chat écrit (tout le reste de la page
+  // reste monté dessous, la logique voix/chat/mémoire ne change pas). Ouvrir une conversation ou un
+  // projet depuis le menu latéral (?chat= / ?project=) affiche directement le chat.
+  const [callMode, setCallMode] = useState(() => !searchParams.get('chat') && !searchParams.get('project'))
   const NO_MIC_MESSAGE = t('luna_no_mic')
 
   const ATTACHMENT_ERROR_MESSAGES = {
@@ -791,6 +820,10 @@ export default function Luna() {
     sendRef.current = send
   })
 
+  useEffect(() => {
+    if (chatId || projectId) setCallMode(false)
+  }, [chatId, projectId])
+
   if (!session) return null
 
   const micState =
@@ -807,9 +840,44 @@ export default function Luna() {
   // message part ou qu'un historique est rouvert, on retombe sur la vue conversation normale.
   const isHome = !chatId && !projectId && messages.length <= 1
 
+  const lastAssistantMessage = [...messages].reverse().find((m) => m.role === 'assistant')?.content ?? ''
+  const callSubtitle = manualListening && liveTranscript ? liveTranscript : lastAssistantMessage
+  const callStatus = thinking
+    ? t('luna_thinking')
+    : speaking
+      ? t('luna_speaking')
+      : manualListening
+        ? t('luna_listening')
+        : t('luna_idle')
+
   return (
     <div className="luna-page">
       <div className="luna-page-stars" />
+
+      {callMode && (
+        <LunaCallScreen
+          lang={lang}
+          speaking={speaking}
+          thinking={thinking}
+          listening={manualListening}
+          statusText={callStatus}
+          subtitle={callSubtitle}
+          micSupported={micSupported}
+          micDisabled={!micSupported || sending || handsFreeMode}
+          micError={micError}
+          voiceBlocked={voiceBlocked}
+          onRetryUnlock={retryUnlock}
+          onMic={toggleListening}
+          onMinimize={() => setCallMode(false)}
+          ideas={INSPIRATION_IDEAS[lang] ?? INSPIRATION_IDEAS.fr}
+          onPickIdea={(idea) => send(idea)}
+        />
+      )}
+      {!callMode && (
+        <button type="button" className="luna-call-return" onClick={() => setCallMode(true)}>
+          📞 {lang === 'en' ? 'Call LUNA' : 'Appeler LUNA'}
+        </button>
+      )}
 
       <div className="luna-page-content">
         {isHome && (

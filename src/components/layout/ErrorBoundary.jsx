@@ -33,8 +33,8 @@ export default class ErrorBoundary extends Component {
             gap: '1rem',
             padding: '2rem',
             textAlign: 'center',
-            color: '#f2f2fa',
-            background: '#05061a',
+            color: 'var(--text)',
+            background: 'var(--bg)',
           }}
         >
           <p style={{ fontSize: '1.1rem' }}>🌙 Un problème est survenu. LUNA revient dans un instant.</p>
@@ -44,9 +44,9 @@ export default class ErrorBoundary extends Component {
             style={{
               padding: '0.7rem 1.6rem',
               borderRadius: '999px',
-              border: '1px solid rgba(123,47,190,0.6)',
-              background: 'rgba(123,47,190,0.25)',
-              color: '#f2f2fa',
+              border: '1px solid var(--border)',
+              background: 'var(--surface)',
+              color: 'var(--text)',
               cursor: 'pointer',
             }}
           >

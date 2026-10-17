@@ -177,7 +177,7 @@ export default function Signup() {
               const span = document.createElement('span')
               span.textContent = '🛡️'
               span.style.cssText =
-                'width:32px;height:32px;border-radius:50%;background:rgba(123,47,190,0.3);border:2px solid #7B2FBE;display:flex;align-items:center;justify-content:center;font-size:15px;'
+                'width:32px;height:32px;border-radius:50%;background:var(--surface);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;'
               e.currentTarget.replaceWith(span)
             }}
           />

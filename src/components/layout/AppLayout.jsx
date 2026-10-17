@@ -23,7 +23,7 @@ export default function AppLayout() {
   const [showOnboarding, setShowOnboarding] = useState(false)
 
   // Couleur d'accentuation (Paramètres) : appliquée dès le montage depuis localStorage (évite
-  // un flash violet avant le chargement du profil), puis reconciliée avec user_settings —
+  // un flash de mauvaise couleur avant le chargement du profil), puis reconciliée avec user_settings —
   // utile si le choix a été fait sur un autre appareil. Jamais posée sur les pages publiques,
   // seulement ici (coquille commune à toutes les pages internes).
   useEffect(() => {

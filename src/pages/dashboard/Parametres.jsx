@@ -8,15 +8,16 @@ import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/authStore'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { validateEmail, validatePassword } from '../../utils/validation'
+import { excludeMaleVoices } from '../../utils/voiceGender'
 import { PRICING_PLANS } from '../../data/services'
 
 const PLAN_LABELS = { free: 'Gratuit', starter: 'Starter', pro: 'Pro', business: 'Business' }
 const ACCENT_SWATCHES = [
-  { id: 'purple', label: 'Violet', color: '#7b2fbe' },
-  { id: 'blue', label: 'Bleu', color: '#2f6fbe' },
-  { id: 'pink', label: 'Rose', color: '#c2337e' },
-  { id: 'emerald', label: 'Vert émeraude', color: '#0f9d68' },
-  { id: 'gold', label: 'Doré', color: '#b8860b' },
+  { id: 'purple', label: 'Noir & blanc', color: '#808080' },
+  { id: 'blue', label: 'Gris', color: '#999999' },
+  { id: 'pink', label: 'Argent', color: '#b3b3b3' },
+  { id: 'emerald', label: 'Graphite', color: '#666666' },
+  { id: 'gold', label: 'Perle', color: '#cccccc' },
 ]
 const AGE_OPTIONS = [
   { value: '', label: 'Non renseigné' },
@@ -55,6 +56,13 @@ export default function Parametres() {
   const [profileStatus, setProfileStatus] = useState(null)
   const [profileError, setProfileError] = useState(null)
   const [avatarUploading, setAvatarUploading] = useState(false)
+
+  const [bookingSlug, setBookingSlug] = useState(profile?.booking_slug ?? '')
+  const [businessName, setBusinessName] = useState(profile?.business_name ?? '')
+  const [bookingEnabled, setBookingEnabled] = useState(profile?.booking_enabled ?? false)
+  const [bookingSaving, setBookingSaving] = useState(false)
+  const [bookingStatus, setBookingStatus] = useState(null)
+  const [bookingError, setBookingError] = useState(null)
 
   const [voices, setVoices] = useState([])
   const [selectedVoice, setSelectedVoice] = useState(localStorage.getItem('assistflow_voice_name') ?? '')
@@ -168,11 +176,21 @@ export default function Parametres() {
 
   useEffect(() => {
     if (!window.speechSynthesis) return
+    // LUNA ne doit jamais parler avec une voix masculine — on exclut les voix masculines connues
+    // de la liste proposée elle-même, pour qu'il soit impossible d'en choisir une par erreur ici.
     const loadVoices = () =>
-      setVoices(window.speechSynthesis.getVoices().filter((v) => v.lang?.startsWith('fr') || v.lang?.startsWith('en')))
+      setVoices(
+        excludeMaleVoices(
+          window.speechSynthesis.getVoices().filter((v) => v.lang?.startsWith('fr') || v.lang?.startsWith('en'))
+        )
+      )
     loadVoices()
     window.speechSynthesis.addEventListener('voiceschanged', loadVoices)
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', loadVoices)
+    const retryTimers = [300, 1000, 2500, 5000].map((delay) => setTimeout(loadVoices, delay))
+    return () => {
+      window.speechSynthesis.removeEventListener('voiceschanged', loadVoices)
+      retryTimers.forEach(clearTimeout)
+    }
   }, [])
 
   const handleVoiceChange = (name) => {
@@ -233,6 +251,41 @@ export default function Parametres() {
       setNewPassword('')
       setProfileStatus((prev) => `${prev ?? 'Profil mis à jour.'} Mot de passe modifié.`)
     }
+  }
+
+  const slugify = (value) =>
+    value
+      .toLowerCase()
+      .trim()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '')
+
+  const handleSaveBooking = async (event) => {
+    event.preventDefault()
+    setBookingError(null)
+    setBookingStatus(null)
+    const slug = slugify(bookingSlug || businessName)
+    if (!slug) {
+      setBookingError('Renseigne un nom de commerce ou une adresse.')
+      return
+    }
+    setBookingSaving(true)
+    const { error } = await supabase
+      .from('profiles')
+      .update({ booking_slug: slug, business_name: businessName || null, booking_enabled: bookingEnabled })
+      .eq('id', session.user.id)
+    setBookingSaving(false)
+    if (error) {
+      setBookingError(
+        error.code === '23505' ? 'Cette adresse est déjà prise, choisis-en une autre.' : "Échec de l'enregistrement."
+      )
+      return
+    }
+    setBookingSlug(slug)
+    setBookingStatus('Enregistré !')
+    await fetchProfile()
   }
 
   const handleExport = async () => {
@@ -371,6 +424,43 @@ export default function Parametres() {
       </section>
 
       <section className="settings-section">
+        <h3>Réservations en ligne (pro)</h3>
+        <p className="dashboard-note">
+          Active une page publique où tes clients réservent directement avec LUNA, sans créer de compte — la
+          réservation arrive dans "Rendez-vous", à toi de la confirmer.
+        </p>
+        <form className="contact-form" onSubmit={handleSaveBooking}>
+          <label>
+            Nom du commerce
+            <input value={businessName} onChange={(e) => setBusinessName(e.target.value)} placeholder="Ex : Le Baobab" />
+          </label>
+          <label>
+            Adresse de la page
+            <input value={bookingSlug} onChange={(e) => setBookingSlug(e.target.value)} placeholder="ex : le-baobab" />
+          </label>
+          <label className="memory-toggle-row">
+            <span className={`toggle-switch ${bookingEnabled ? 'on' : ''}`} onClick={() => setBookingEnabled((v) => !v)}>
+              <span className="toggle-knob" />
+            </span>
+            <span>{bookingEnabled ? 'Page de réservation active' : 'Page de réservation désactivée'}</span>
+          </label>
+          {bookingError && <p className="field-error">{bookingError}</p>}
+          {bookingStatus && <p className="security-alert warning">{bookingStatus}</p>}
+          <MagneticButton type="submit" className="btn-primary" disabled={bookingSaving}>
+            {bookingSaving ? 'Enregistrement…' : 'ENREGISTRER'}
+          </MagneticButton>
+        </form>
+        {profile?.booking_enabled && profile?.booking_slug && (
+          <p className="dashboard-note">
+            Lien à partager :{' '}
+            <a href={`/r/${profile.booking_slug}`} target="_blank" rel="noreferrer">
+              {typeof window !== 'undefined' ? window.location.origin : ''}/r/{profile.booking_slug}
+            </a>
+          </p>
+        )}
+      </section>
+
+      <section className="settings-section">
         <h3>Langue</h3>
         <select value={lang} onChange={(e) => setLang(e.target.value)}>
           <option value="fr">Français</option>
@@ -402,7 +492,7 @@ export default function Parametres() {
         </div>
         <p className="dashboard-note">
           Le thème clair demande une adaptation complète des couleurs sur tout le site pour rester lisible et
-          fidèle à l'identité violette — pas encore fait proprement, pour ne rien casser en attendant.
+          fidèle à l'identité noir et blanc — pas encore fait proprement, pour ne rien casser en attendant.
         </p>
       </section>
 

@@ -1,47 +1,60 @@
+/* Identité visuelle strictement NOIR et BLANC (plus aucun violet). Seules couleurs autorisées en
+   plus : rouge (erreurs) et vert (succès). Tout le site lit ces variables — pour changer la
+   palette, c'est ici et nulle part ailleurs. Mode sombre par défaut, mode clair automatique
+   selon le thème du système (prefers-color-scheme). */
 :root {
-  --black: #05061a;
-  --black-soft: #0a0d24;
-  --white: #f2f2fa;
-  --silver: #c9ccdb;
-  --purple: #7b2fbe;
-  --purple-light: #9b59b6;
-  --purple-glow: rgba(155, 89, 182, 0.45);
-  --glass-bg: rgba(14, 16, 36, 0.45);
-  --glass-border: rgba(155, 89, 182, 0.25);
+  --bg: #000000;
+  --bg-rgb: 0, 0, 0;
+  --bg-elev: #0a0a0a;
+  --surface: rgba(var(--fg-rgb), 0.04);
+  --text: #ffffff;
+  --text-muted: #b3b3b3;
+  --fg-rgb: 255, 255, 255;
+  --border: #2a2a2a;
+  --accent: #ffffff;
+  --accent-rgb: 255, 255, 255;
+  --accent-soft: #d9d9d9;
+  --accent-contrast: #000000;
+  --glow: rgba(var(--fg-rgb), 0.12);
+  --danger: #ff6b6b;
+  --danger-rgb: 255, 107, 107;
+  --success: #4ade80;
+  --success-rgb: 74, 222, 128;
+  --glass-bg: rgba(var(--bg-rgb), 0.7);
+  --glass-border: var(--border);
 
   --font-serif: Georgia, 'Times New Roman', serif;
 
   color-scheme: dark;
-  color: var(--white);
-  background: var(--black);
+  color: var(--text);
+  background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Couleur d'accentuation (Paramètres) : ne redéfinit QUE ces 3 variables qui pilotent boutons,
-   halos et bordures partout sur le site — le fond noir et la structure ne changent jamais. Posé
-   sur <html data-accent="..."> par AppLayout, jamais sur les pages publiques. */
-[data-accent='blue'] {
-  --purple: #2f6fbe;
-  --purple-light: #5b9bef;
-  --purple-glow: rgba(47, 111, 190, 0.45);
-}
-[data-accent='pink'] {
-  --purple: #c2337e;
-  --purple-light: #ec6bb0;
-  --purple-glow: rgba(236, 107, 176, 0.45);
-}
-[data-accent='emerald'] {
-  --purple: #0f9d68;
-  --purple-light: #34d399;
-  --purple-glow: rgba(52, 211, 153, 0.45);
-}
-[data-accent='gold'] {
-  --purple: #b8860b;
-  --purple-light: #e6c35c;
-  --purple-glow: rgba(230, 195, 92, 0.45);
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg: #ffffff;
+    --bg-rgb: 255, 255, 255;
+    --bg-elev: #f5f5f5;
+    --surface: rgba(0, 0, 0, 0.04);
+    --text: #000000;
+    --text-muted: #4d4d4d;
+    --fg-rgb: 0, 0, 0;
+    --border: #d4d4d4;
+    --accent: #000000;
+    --accent-rgb: 0, 0, 0;
+    --accent-soft: #333333;
+    --accent-contrast: #ffffff;
+    --glow: rgba(0, 0, 0, 0.1);
+    --danger: #c62828;
+    --danger-rgb: 198, 40, 40;
+    --success: #1b7f3b;
+    --success-rgb: 27, 127, 59;
+    color-scheme: light;
+  }
 }
 
 * {
@@ -52,8 +65,8 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--black);
-  color: var(--white);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-serif);
   overflow-x: hidden;
 }
@@ -82,8 +95,8 @@ select {
 }
 
 ::selection {
-  background: var(--purple);
-  color: var(--white);
+  background: var(--accent);
+  color: var(--accent-contrast);
 }
 
 /* Glassmorphism utility */
@@ -100,15 +113,77 @@ select {
   font-family: var(--font-serif);
   font-weight: 700;
   font-style: italic;
-  color: var(--white);
+  color: var(--text);
   text-shadow:
-    0 1px 0 var(--purple-light),
-    0 2px 0 var(--purple),
-    0 3px 0 rgba(123, 47, 190, 0.8),
-    0 8px 24px rgba(123, 47, 190, 0.6),
-    0 0 40px var(--purple-glow);
+    0 1px 0 rgba(var(--fg-rgb), 0.25),
+    0 0 24px var(--glow);
 }
 
-.glow-purple {
-  box-shadow: 0 0 24px var(--purple-glow), 0 0 60px rgba(123, 47, 190, 0.25);
+.glow-accent {
+  box-shadow: 0 0 24px var(--glow), 0 0 60px rgba(var(--accent-rgb), 0.125);
+}
+
+/* ---------- Texte lisible sur les fonds d'accent (blanc en sombre -> texte noir, et inversement) --- */
+.magnetic-button.btn-primary,
+.dashboard-luna-cta,
+.mode-choice button.active,
+.app-sidebar-badge,
+.inline-form button,
+.navbar-btn-inscription,
+.pricing-badge,
+.whatsapp-button,
+.plan-badge.plan-starter,
+.plan-badge.plan-pro,
+.plan-badge.plan-business,
+.theme-choice button.active,
+.luna-hands-free-button.on,
+.luna-page-input button,
+.bassil-guide-input button,
+.coming-soon-badge,
+.coming-soon-submit,
+.vision-badge {
+  color: var(--accent-contrast) !important;
+}
+
+/* ---------- Page d'accueil (App.jsx, verrouillé) : ses couleurs sont écrites en dur dans des styles
+   en ligne, on ne peut donc pas les changer à la source. Ces règles les rattrapent depuis le CSS
+   (sélecteurs sur le contenu du style="" + !important). Le navigateur écrit les couleurs sous la
+   forme rgb(r, g, b) / rgba(r, g, b, a), d'où les espaces dans les motifs. --------------------------- */
+html body #root [style*="rgb(0, 0, 16)"] { background: var(--bg) !important; }
+html body #root [style*="rgba(0, 0, 8,"] { background: rgba(var(--bg-rgb), 0.7) !important; }
+html body #root [style*="123, 47, 190"] { border-color: var(--border) !important; }
+html body #root [style*="155, 89, 182"] { border-color: var(--border) !important; }
+html body #root [style*="box-shadow"][style*="123, 47, 190"],
+html body #root [style*="box-shadow"][style*="155, 89, 182"] { box-shadow: 0 0 40px var(--glow) !important; }
+html body #root [style*="text-shadow"][style*="123, 47, 190"] { text-shadow: 0 0 20px var(--glow) !important; }
+html body #root [style*="drop-shadow"][style*="155, 89, 182"] { filter: drop-shadow(0 0 24px var(--glow)) !important; }
+html body #root [style*="color: rgb(123, 47, 190)"],
+html body #root [style*="color: rgb(155, 89, 182)"],
+html body #root [style*="color: rgb(179, 157, 219)"] { color: var(--text-muted) !important; }
+html body #root [style*="background: rgba(123, 47, 190"] { background: var(--accent) !important; color: var(--accent-contrast) !important; }
+html body #root [style*="linear-gradient"][style*="123, 47, 190"] {
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+}
+html body #root [style*="text-fill-color"][style*="155, 89, 182"] {
+  background-image: linear-gradient(135deg, var(--text) 0%, var(--text-muted) 50%, var(--text) 100%) !important;
+}
+html body .btn-primary { background: var(--accent) !important; color: var(--accent-contrast) !important; box-shadow: 0 0 24px var(--glow) !important; }
+html body .btn-primary:hover { box-shadow: 0 0 40px var(--glow) !important; }
+html body .btn-luna-cta,
+html body .btn-luna-cta:hover { box-shadow: 0 0 30px var(--glow) !important; animation: none !important; }
+html body .btn-secondary { border-color: var(--text-muted) !important; color: var(--text) !important; }
+
+/* Lune 3D de l'accueil : atmosphère et anneau sont violets dans le JS de App.jsx -> on désature le
+   canvas. En mode clair on l'inverse (lune sombre sur fond blanc). */
+canvas { filter: grayscale(1); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) canvas { filter: grayscale(1) invert(1); }
+}
+
+/* Textes blancs en ligne de l'accueil -> lisibles en mode clair */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) body #root [style*="color: rgba(255, 255, 255"],
+  :root:not([data-theme='dark']) body #root [style*="color: rgb(255, 255, 255)"] { color: var(--text) !important; }
+  :root:not([data-theme='dark']) body #root [style*="background: rgba(255, 255, 255"] { background: var(--surface) !important; }
 }
