@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { useLanguage } from "./i18n/LanguageContext.jsx";
 import { useAuthStore } from "./store/authStore";
 import { LEGAL_INFO } from "./config/site";
+import { pickLunaVoice } from "./utils/voiceGender";
 
 // ─── Salutation selon l'heure ───
 function getGreetingKey() {
@@ -49,10 +50,11 @@ export default function App() {
     starsGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     scene.add(new THREE.Points(starsGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.3 })));
 
-    // LUNE
+    // LUNE — couleur réaliste (blanc argenté légèrement chaud), le violet reste dans l'ambiance
+    // autour (atmosphère + anneau ci-dessous), pas sur l'astre lui-même.
     const moon = new THREE.Mesh(
       new THREE.SphereGeometry(12, 64, 64),
-      new THREE.MeshPhongMaterial({ color: 0x6A0DAD, emissive: 0x2C0050, shininess: 40 })
+      new THREE.MeshPhongMaterial({ color: 0xE8E4D8, emissive: 0x2a2620, shininess: 25 })
     );
     scene.add(moon);
 
@@ -121,7 +123,12 @@ export default function App() {
             setTimeout(() => {
               const speechText = tRef.current("home_greeting_speech").replace("{greeting}", tRef.current(getGreetingKey()));
               const u = new SpeechSynthesisUtterance(speechText);
+              const langPrefix = langRef.current === "en" ? "en" : "fr";
               u.lang = langRef.current === "en" ? "en-US" : "fr-FR"; u.rate = 0.85; u.pitch = 1.1;
+              // LUNA ne doit JAMAIS parler avec une voix masculine, y compris sur cette toute
+              // première salutation — voir src/utils/voiceGender.js.
+              const voice = pickLunaVoice(langPrefix, localStorage.getItem("assistflow_voice_name"));
+              if (voice) u.voice = voice;
               u.onstart = () => setSpeaking(true);
               u.onend = () => setSpeaking(false);
               u.onerror = () => setSpeaking(false);

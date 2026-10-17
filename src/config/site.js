@@ -41,8 +41,12 @@ export const LEGAL_INFO = {
   copyrightYear: 2026,
 }
 
-// Numéro WhatsApp support à configurer : tant qu'il n'est pas fourni par l'éditeur, le bouton
-// WhatsApp reste visible mais désactivé plutôt que de pointer vers un faux numéro.
+// METTRE LE NUMÉRO ICI — format international SANS "+" ni espaces ni tirets (ex: '221771234567'
+// pour un numéro sénégalais). Tant que c'est null, le bouton WhatsApp renvoie vers /contact
+// (email) au lieu d'ouvrir WhatsApp, plutôt que de pointer vers un faux numéro.
 export const WHATSAPP_NUMBER = null
 export const WHATSAPP_DEFAULT_MESSAGE = "Bonjour, j'ai besoin d'aide avec LUNA"
+
+// Lien fixe du bot Telegram de LUNA (pas de numéro à configurer, déjà l'adresse publique du bot).
+export const TELEGRAM_BOT_URL = 'https://t.me/LunaAssistflow_bot'
 export const ADMIN_EMAILS = ['aiassistflow@gmail.com', 'bassoumhawa144@gmail.com']

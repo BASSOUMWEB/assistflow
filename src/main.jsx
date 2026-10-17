@@ -26,7 +26,10 @@ import Avis from './pages/Avis.jsx'
 import Vision from './pages/Vision.jsx'
 import Admin from './pages/Admin.jsx'
 import TikTokCallback from './pages/TikTokCallback.jsx'
+import InstagramCallback from './pages/InstagramCallback.jsx'
+import PublicBooking from './pages/PublicBooking.jsx'
 import NotFound from './pages/NotFound.jsx'
+import DiagnosticVoix from './pages/DiagnosticVoix.jsx'
 import PublicLayout from './components/layout/PublicLayout.jsx'
 import RouteLoadingScreen from './components/layout/RouteLoadingScreen.jsx'
 import { LanguageProvider } from './i18n/LanguageContext.jsx'
@@ -65,6 +68,9 @@ function Root() {
         <Route path="/reinitialiser-mot-de-passe" element={<ResetPassword />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/auth/tiktok/callback" element={<TikTokCallback />} />
+        <Route path="/auth/instagram/callback" element={<InstagramCallback />} />
+        <Route path="/r/:slug" element={<PublicBooking />} />
+        <Route path="/diagnostic-voix" element={<DiagnosticVoix />} />
         <Route element={<PublicLayout />}>
           <Route path="/qui-sommes-nous" element={<About />} />
           <Route path="/nos-services" element={<Services />} />

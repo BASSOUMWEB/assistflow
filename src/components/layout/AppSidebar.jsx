@@ -3,6 +3,31 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/authStore'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { WHATSAPP_NUMBER, WHATSAPP_DEFAULT_MESSAGE, TELEGRAM_BOT_URL } from '../../config/site'
+
+function WhatsAppIcon() {
+  return (
+    <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <circle cx="16" cy="16" r="16" fill="#25D366" />
+      <path
+        fill="#fff"
+        d="M23.47 8.52A10.4 10.4 0 0 0 16.02 5.3c-5.74 0-10.4 4.66-10.4 10.4 0 1.83.48 3.62 1.4 5.2L5.3 26.7l6-1.57a10.37 10.37 0 0 0 4.97 1.27h.01c5.74 0 10.4-4.66 10.4-10.4a10.35 10.35 0 0 0-3.21-7.48Zm-7.45 16-.01.01a8.63 8.63 0 0 1-4.4-1.2l-.32-.19-3.56.93.95-3.47-.21-.36a8.62 8.62 0 0 1-1.32-4.58c0-4.77 3.88-8.65 8.66-8.65a8.6 8.6 0 0 1 6.12 2.54 8.6 8.6 0 0 1 2.53 6.12c0 4.77-3.88 8.65-8.44 8.85Zm4.75-6.48c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.67.85-.82 1.02-.15.17-.3.19-.56.06-.26-.13-1.09-.4-2.08-1.29-.77-.68-1.29-1.53-1.44-1.79-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.45.13-.15.17-.26.26-.43.09-.17.04-.32-.02-.45-.06-.13-.59-1.42-.81-1.94-.21-.51-.43-.44-.59-.45h-.5c-.17 0-.45.06-.68.32-.24.26-.89.87-.89 2.12 0 1.25.91 2.46 1.04 2.63.13.17 1.79 2.74 4.35 3.84.61.26 1.08.42 1.45.53.61.19 1.16.17 1.6.1.49-.07 1.54-.63 1.75-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.17-.5-.3Z"
+      />
+    </svg>
+  )
+}
+
+function TelegramIcon() {
+  return (
+    <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <circle cx="16" cy="16" r="16" fill="#26A5E4" />
+      <path
+        fill="#fff"
+        d="m22.9 9.9-2.87 13.53c-.22.97-.79 1.2-1.6.75l-4.42-3.26-2.13 2.05c-.24.24-.43.43-.88.43l.32-4.48 8.15-7.37c.35-.32-.08-.49-.55-.18l-10.08 6.35-4.34-1.36c-.94-.29-.96-.94.2-1.4l16.96-6.54c.79-.29 1.48.19 1.24 1.48Z"
+      />
+    </svg>
+  )
+}
 
 function relativeDate(dateStr, lang) {
   const date = new Date(dateStr)
@@ -173,14 +198,22 @@ export default function AppSidebar() {
     navigate('/connexion')
   }
 
+  // "Commentaires" retiré : l'intégration TikTok qui l'alimentait n'est pas accessible aux
+  // petits développeurs (voir le rapport de mise en place) — pas de bouton menant à une
+  // fonctionnalité qui ne marche pas.
   const TOOLS = [
     { to: '/dashboard/emails', icon: '📧', label: t('dashboard_emails') },
-    { to: '/dashboard/commentaires', icon: '💬', label: t('dashboard_comments') },
     { to: '/dashboard/rendez-vous', icon: '📅', label: t('dashboard_appointments') },
     { to: '/dashboard/taches', icon: '✅', label: t('dashboard_tasks') },
     { to: '/dashboard/notes', icon: '📝', label: t('dashboard_notes') },
     { to: '/dashboard/opportunites', icon: '💼', label: t('dashboard_opportunities') },
   ]
+
+  // Numéro à configurer dans src/config/site.js (WHATSAPP_NUMBER) — le bouton reste visible
+  // mais pointe vers /contact tant qu'il n'est pas renseigné, plutôt que vers un faux numéro.
+  const whatsappHref = WHATSAPP_NUMBER
+    ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_DEFAULT_MESSAGE)}`
+    : '/contact'
 
   return (
     <>
@@ -342,6 +375,25 @@ export default function AppSidebar() {
                   )}
                 </NavLink>
               ))}
+              <a
+                href={whatsappHref}
+                target={WHATSAPP_NUMBER ? '_blank' : undefined}
+                rel={WHATSAPP_NUMBER ? 'noreferrer' : undefined}
+                onClick={closeOnMobile}
+                className="app-sidebar-social-link"
+                title={!WHATSAPP_NUMBER ? (lang === 'en' ? 'Not configured yet — using the contact page' : "Pas encore configuré — utilise la page contact") : undefined}
+              >
+                <WhatsAppIcon /> {lang === 'en' ? 'Contact on WhatsApp' : 'Contacter sur WhatsApp'}
+              </a>
+              <a
+                href={TELEGRAM_BOT_URL}
+                target="_blank"
+                rel="noreferrer"
+                onClick={closeOnMobile}
+                className="app-sidebar-social-link"
+              >
+                <TelegramIcon /> {lang === 'en' ? 'Talk to LUNA on Telegram' : 'Parler à LUNA sur Telegram'}
+              </a>
             </nav>
           </div>
         </div>

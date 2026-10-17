@@ -1,28 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 import { supabase } from '../lib/supabase'
+import { pickLunaVoice } from '../utils/voiceGender'
 
 // Option B (premium, désactivée par défaut) : voix ElevenLabs via l'Edge Function "luna-voice".
 // Pour l'activer une fois la clé ELEVENLABS_API_KEY configurée côté Supabase, passer à true.
 const USE_ELEVENLABS = false
-
-const PREMIUM_VOICE_HINTS = /natural|neural|denise|google/i
-const FEMALE_NAME_HINTS = /female|luna|amélie|audrey/i
-
-function pickVoice(langPrefix, preferredName) {
-  const voices = window.speechSynthesis.getVoices()
-  if (preferredName) {
-    const preferred = voices.find((v) => v.name === preferredName)
-    if (preferred) return preferred
-  }
-  const langVoices = voices.filter((v) => v.lang?.startsWith(langPrefix))
-  return (
-    langVoices.find((v) => PREMIUM_VOICE_HINTS.test(v.name)) ||
-    langVoices.find((v) => FEMALE_NAME_HINTS.test(v.name)) ||
-    langVoices[0] ||
-    null
-  )
-}
 
 /** Fait parler LUNA via la Web Speech API (ou ElevenLabs si activé) et expose l'état "en train de parler". */
 export function useLunaVoice() {
@@ -54,11 +37,20 @@ export function useLunaVoice() {
   useEffect(() => {
     if (!window.speechSynthesis) return
     const setVoice = () => {
-      voiceRef.current = pickVoice(langPrefix, localStorage.getItem('assistflow_voice_name'))
+      voiceRef.current = pickLunaVoice(langPrefix, localStorage.getItem('assistflow_voice_name'))
     }
     setVoice()
     window.speechSynthesis.addEventListener('voiceschanged', setVoice)
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', setVoice)
+    // Filet de sécurité pour les navigateurs intégrés (Instagram, TikTok...) : sur certains
+    // WebViews, getVoices() renvoie une liste vide au premier appel ET 'voiceschanged' ne se
+    // déclenche jamais — sans ce ré-essai différé, voiceRef restait null pour toute la session et
+    // l'utterance retombait sur la voix par défaut du système (parfois masculine). Quelques
+    // essais espacés suffisent à rattraper un chargement tardif sans bloquer ni boucler.
+    const retryTimers = [300, 1000, 2500, 5000].map((delay) => setTimeout(setVoice, delay))
+    return () => {
+      window.speechSynthesis.removeEventListener('voiceschanged', setVoice)
+      retryTimers.forEach(clearTimeout)
+    }
   }, [langPrefix])
 
   const speakWithBrowser = useCallback(
