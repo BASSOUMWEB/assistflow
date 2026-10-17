@@ -1,0 +1,105 @@
+/* ---------- Page /diagnostic-voix ---------- */
+.diag-voice-page {
+  min-height: 100svh;
+  padding: 1.2rem 1rem 3rem;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+}
+
+.diag-voice-card {
+  width: 100%;
+  max-width: 960px;
+}
+
+.diag-voice-card h1 {
+  margin: 0 0 0.6rem;
+  font-size: 1.6rem;
+}
+
+.diag-voice-intro,
+.diag-voice-summary {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.diag-voice-summary {
+  padding-left: 1.1rem;
+}
+
+.diag-voice-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin: 1rem 0;
+}
+
+.diag-voice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.diag-voice-table th,
+.diag-voice-table td {
+  padding: 0.6rem 0.7rem;
+  text-align: start;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.diag-voice-table th {
+  background: var(--bg-elev);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.diag-voice-table small {
+  display: block;
+  color: var(--text-muted);
+}
+
+.diag-yes { color: var(--success); font-weight: 600; }
+.diag-no { color: var(--text-muted); }
+.diag-result { margin-inline-end: 0.5rem; }
+.diag-oui { color: var(--success); }
+.diag-non,
+.diag-erreur { color: var(--danger); }
+.diag-partiel,
+.diag-cours,
+.diag-none { color: var(--text-muted); }
+
+.diag-test-button,
+.diag-voice-actions button {
+  border: 1px solid var(--border);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.diag-test-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.diag-voice-list ul {
+  max-height: 260px;
+  overflow-y: auto;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.diag-voice-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.diag-voice-actions a {
+  color: var(--text-muted);
+}
