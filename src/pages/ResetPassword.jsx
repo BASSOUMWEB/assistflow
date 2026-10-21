@@ -5,6 +5,7 @@ import MagneticButton from '../components/ui/MagneticButton'
 import LegalFooter from '../components/layout/LegalFooter'
 import { supabase } from '../lib/supabase'
 import { validatePassword } from '../utils/validation'
+import LunaAvatar from '../components/ui/LunaAvatar'
 
 export default function ResetPassword() {
   const navigate = useNavigate()
@@ -32,7 +33,7 @@ export default function ResetPassword() {
 
   return (
     <div className="auth-page">
-      <img src="/luna.png" alt="LUNA" className="auth-mini-luna" />
+      <LunaAvatar alt="LUNA" className="auth-mini-luna" />
       <GlassCard className="auth-card">
         <h2 className="text-3d">Nouveau mot de passe</h2>
         {status === 'done' ? (

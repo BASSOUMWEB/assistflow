@@ -12,6 +12,7 @@ import { useBassilToastStore } from '../store/bassilToastStore'
 import { useLunaVoice } from '../hooks/useLunaVoice'
 import { useLanguage } from '../i18n/LanguageContext'
 import { validateEmail } from '../utils/validation'
+import LunaAvatar from '../components/ui/LunaAvatar'
 
 function useCountdown(targetIso) {
   const [remaining, setRemaining] = useState(0)
@@ -61,7 +62,7 @@ export default function Login() {
   // ce cas, montrer le formulaire de connexion serait déroutant, on entre directement dans
   // l'app plutôt que de forcer une reconnexion inutile.
   useEffect(() => {
-    if (session && !sessionExpired) navigate('/luna', { replace: true })
+    if (session && !sessionExpired) navigate('/dashboard', { replace: true })
   }, [session, sessionExpired, navigate])
 
   const handleSubmit = async (event) => {
@@ -81,7 +82,7 @@ export default function Login() {
     setLoading(false)
     if (!signInError) {
       showBassilToast('Nouvelle connexion détectée et vérifiée.', 'info')
-      navigate('/luna')
+      navigate('/dashboard')
       return
     }
     // Le verrouillage (3 tentatives échouées) est déjà géré par BASSIL côté base
@@ -96,7 +97,7 @@ export default function Login() {
 
   return (
     <div className="auth-page">
-      <img src="/luna.png" alt="LUNA" className="auth-mini-luna" />
+      <LunaAvatar alt="LUNA" className="auth-mini-luna" />
       <GlassCard className="auth-card">
         <h2 className="text-3d">Connexion</h2>
         {sessionExpired && (

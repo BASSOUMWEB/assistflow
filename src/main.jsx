@@ -1,8 +1,9 @@
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './index.css'
 import './App.css'
+import './styles/shell.css'
 import App from './App.jsx'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
@@ -42,6 +43,10 @@ import Tasks from './pages/dashboard/Tasks.jsx'
 import Notes from './pages/dashboard/Notes.jsx'
 import Opportunities from './pages/dashboard/Opportunities.jsx'
 import Parametres from './pages/dashboard/Parametres.jsx'
+import Overview from './pages/dashboard/Overview.jsx'
+import Projects from './pages/dashboard/Projects.jsx'
+import Securite from './pages/dashboard/Securite.jsx'
+import Bientot from './pages/dashboard/Bientot.jsx'
 import BassilGuide from './components/ui/BassilGuide.jsx'
 import BassilToast from './components/ui/BassilToast.jsx'
 import ErrorBoundary from './components/layout/ErrorBoundary.jsx'
@@ -96,9 +101,11 @@ function Root() {
         <Route element={<AppLayout />}>
           <Route path="/luna" element={<Luna />} />
           <Route path="/dashboard" element={<DashboardLayout />}>
-            {/* LUNA fusionne avec l'accueil connecté : /dashboard seul redirige vers /luna,
-                qui est désormais la page centrale. */}
-            <Route index element={<Navigate to="/luna" replace />} />
+            {/* /dashboard = Accueil de l'application (tableau de bord) ; la discussion vit sur /luna. */}
+            <Route index element={<Overview />} />
+            <Route path="projets" element={<Projects />} />
+            <Route path="securite" element={<Securite />} />
+            <Route path="bientot/:slug" element={<Bientot />} />
             <Route path="emails" element={<Emails />} />
             <Route path="commentaires" element={<Comments />} />
             <Route path="rendez-vous" element={<Appointments />} />

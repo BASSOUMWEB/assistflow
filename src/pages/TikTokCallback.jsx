@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import GlassCard from '../components/ui/GlassCard'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../store/authStore'
+import LunaAvatar from '../components/ui/LunaAvatar'
 
 // Page de retour après l'autorisation TikTok : TikTok redirige ici avec ?code=... dans l'URL.
 // On échange ce code contre un token via l'Edge Function (jamais côté client — le client_secret
@@ -49,7 +50,7 @@ export default function TikTokCallback() {
 
   return (
     <div className="auth-page">
-      <img src="/luna.png" alt="LUNA" className="auth-mini-luna" />
+      <LunaAvatar alt="LUNA" className="auth-mini-luna" />
       <GlassCard className="auth-card">
         <h2 className="text-3d">Connexion TikTok</h2>
         {status === 'loading' && <p className="dashboard-note">Connexion en cours…</p>}

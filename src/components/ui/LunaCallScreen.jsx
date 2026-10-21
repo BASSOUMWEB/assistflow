@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import LunaAvatar from './LunaAvatar'
 
 const LISTEN_SRC = '/luna-ecoute.mp4'
 const SPEAK_SRC = '/luna-parle.mp4'
@@ -121,7 +122,7 @@ export default function LunaCallScreen({
             {speakOk && <LoopVideo src={SPEAK_SRC} active={showSpeak} />}
           </>
         ) : (
-          <img src="/luna.png" alt="LUNA" className="luna-call-placeholder" />
+          <LunaAvatar alt="LUNA" className="luna-call-placeholder" />
         )}
       </div>
 

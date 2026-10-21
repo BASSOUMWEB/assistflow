@@ -10,6 +10,8 @@ import { dashboardGreeting } from '../utils/greeting'
 import { useBassilToastStore } from '../store/bassilToastStore'
 import LunaAttachMenu from '../components/ui/LunaAttachMenu'
 import LunaCallScreen from '../components/ui/LunaCallScreen'
+import LunaAvatar from '../components/ui/LunaAvatar'
+import Icon from '../components/ui/Icon'
 
 function autoTitle(text) {
   const trimmed = text.trim().replace(/\s+/g, ' ')
@@ -196,10 +198,9 @@ export default function Luna() {
   const fileInputRef = useRef(null)
   const cameraInputRef = useRef(null)
   const skipHistoryReloadRef = useRef(false)
-  // Écran d'appel plein écran par défaut ; "Réduire" révèle le chat écrit (tout le reste de la page
-  // reste monté dessous, la logique voix/chat/mémoire ne change pas). Ouvrir une conversation ou un
-  // projet depuis le menu latéral (?chat= / ?project=) affiche directement le chat.
-  const [callMode, setCallMode] = useState(() => !searchParams.get('chat') && !searchParams.get('project'))
+  // Écran d'appel plein écran : OPTIONNEL (bouton « Appeler LUNA »). Le défaut est la discussion
+  // complète (panneau LUNA + messages + saisie) ; la logique voix/chat/mémoire est la même dans les deux vues.
+  const [callMode, setCallMode] = useState(false)
   const NO_MIC_MESSAGE = t('luna_no_mic')
 
   const ATTACHMENT_ERROR_MESSAGES = {
@@ -875,7 +876,7 @@ export default function Luna() {
       )}
       {!callMode && (
         <button type="button" className="luna-call-return" onClick={() => setCallMode(true)}>
-          📞 {lang === 'en' ? 'Call LUNA' : 'Appeler LUNA'}
+          <Icon name="phone" size={16} /> {lang === 'en' ? 'Call LUNA' : 'Appeler LUNA'}
         </button>
       )}
 
@@ -997,7 +998,7 @@ export default function Luna() {
                       : 'Reconnaissance vocale non supportée'
               }
             >
-              <img src="/luna.png" alt="LUNA" className="luna-mic-avatar" />
+              <LunaAvatar alt="LUNA" className="luna-mic-avatar" />
             </button>
           </div>
           <div className={`luna-eq${speaking ? " is-speaking" : ""}`} aria-hidden="true">

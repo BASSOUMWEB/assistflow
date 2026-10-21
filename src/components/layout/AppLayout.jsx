@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { useLunaVoice } from '../../hooks/useLunaVoice'
 import { timeGreeting } from '../../utils/greeting'
 import AppSidebar from './AppSidebar'
+import AppTopbar from './AppTopbar'
 import GlobalSearch from '../ui/GlobalSearch'
 import OnboardingTutorial from '../ui/OnboardingTutorial'
 
@@ -168,7 +169,10 @@ export default function AppLayout() {
   return (
     <div className="app-layout">
       <AppSidebar />
-      <Outlet />
+      <div className="app-main">
+        <AppTopbar onOpenSearch={() => setSearchOpen(true)} />
+        <Outlet />
+      </div>
       <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
       {showOnboarding && <OnboardingTutorial onComplete={() => setShowOnboarding(false)} />}
     </div>

@@ -104,8 +104,11 @@ export default function HomeStyles() {
 
       @media (max-width: 640px) {
         h1 { font-size: 44px !important; letter-spacing: 8px !important; }
-        header { gap: 14px !important; padding: 10px 14px !important; }
-        .nav-logo { height: 44px !important; }
+        /* Mobile : le logo sur une ligne, puis les liens, le bouton contact et FR/EN sur deux lignes centrées. */
+        header { flex-wrap: wrap !important; gap: 6px 14px !important; padding: 8px 14px !important; }
+        header > div { flex: 1 1 100% !important; min-width: 0; flex-wrap: wrap !important; justify-content: center; gap: 8px 16px !important; padding-bottom: 2px; }
+        main > section:first-of-type { padding-top: 150px !important; }
+        .nav-logo { height: 36px !important; }
         .nav-link { font-size: 10px !important; letter-spacing: 2px !important; }
         .btn-contact { padding: 7px 14px !important; font-size: 10px !important; }
       }

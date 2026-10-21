@@ -328,7 +328,13 @@ export default function Parametres() {
       <section className="settings-section">
         <h3>Mon profil</h3>
         <div className="profile-avatar-row">
-          <img src={profile?.avatar_url || '/luna.png'} alt="Photo de profil" className="profile-avatar" />
+          {profile?.avatar_url ? (
+            <img src={profile.avatar_url} alt="Photo de profil" className="profile-avatar" />
+          ) : (
+            <span className="profile-avatar profile-avatar-initial" role="img" aria-label="Photo de profil">
+              {(firstName || profile?.first_name || '?').slice(0, 1).toUpperCase()}
+            </span>
+          )}
           <label className="profile-avatar-upload">
             {avatarUploading ? 'Envoi…' : 'Changer la photo'}
             <input type="file" accept="image/*" onChange={handleAvatarChange} hidden />

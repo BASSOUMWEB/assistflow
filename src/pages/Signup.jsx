@@ -12,6 +12,7 @@ import { useAuthStore } from '../store/authStore'
 import { useBassilToastStore } from '../store/bassilToastStore'
 import { useLanguage } from '../i18n/LanguageContext'
 import { validateEmail, validatePassword } from '../utils/validation'
+import LunaAvatar from '../components/ui/LunaAvatar'
 
 export default function Signup() {
   const navigate = useNavigate()
@@ -34,7 +35,7 @@ export default function Signup() {
   // confirmé/connecté verrait quand même le formulaire d'inscription plutôt que d'entrer
   // directement dans l'app.
   useEffect(() => {
-    if (session && !pendingConfirmation) navigate('/luna', { replace: true })
+    if (session && !pendingConfirmation) navigate('/dashboard', { replace: true })
   }, [session, pendingConfirmation, navigate])
 
   const handleSubmit = async (event) => {
@@ -66,7 +67,7 @@ export default function Signup() {
           .upsert({ user_id: data.session.user.id, age_range: ageRange }, { onConflict: 'user_id' })
       }
       showBassilToast('Votre compte est maintenant sécurisé et surveillé.', 'info')
-      navigate('/luna')
+      navigate('/dashboard')
     } else {
       // La confirmation d'email est activée sur ce projet Supabase : pas de session tant
       // que le lien reçu par email n'est pas cliqué.
@@ -77,7 +78,7 @@ export default function Signup() {
   if (pendingConfirmation) {
     return (
       <div className="auth-page">
-        <img src="/luna.png" alt="LUNA" className="auth-mini-luna" />
+        <LunaAvatar alt="LUNA" className="auth-mini-luna" />
         <GlassCard className="auth-card">
           <h2 className="text-3d">Vérifiez votre email</h2>
           <p className="security-alert warning">
@@ -95,7 +96,7 @@ export default function Signup() {
 
   return (
     <div className="auth-page">
-      <img src="/luna.png" alt="LUNA" className="auth-mini-luna" />
+      <LunaAvatar alt="LUNA" className="auth-mini-luna" />
       <GlassCard className="auth-card">
         <h2 className="text-3d">Inscription</h2>
         <p className="auth-trial-note">7 jours d'essai gratuit, sans carte bancaire.</p>

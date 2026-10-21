@@ -1,0 +1,1290 @@
+/* Système visuel de l'application LUNA (pages internes) : barre latérale, barre du haut, cartes,
+   tableau de bord, discussion. Chargé APRÈS App.css pour redéfinir l'ancien habillage. Toutes les
+   couleurs viennent des jetons de tokens.css (mode blanc par défaut, mode sombre au choix). */
+
+:root {
+  --topbar-h: 64px;
+  --sidebar-w: 272px;
+  --radius-card: 20px;
+}
+
+/* ───────── Fond et cartes ───────── */
+
+.app-layout {
+  background:
+    radial-gradient(900px 380px at 78% -6%, rgba(var(--accent-2-rgb), 0.12), transparent 70%),
+    radial-gradient(700px 320px at 10% 0%, rgba(var(--accent-rgb), 0.06), transparent 70%),
+    var(--app-bg);
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.glass {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.dashboard-main {
+  padding: 1.5rem 2rem 3rem;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.dashboard-panel {
+  padding: 1.75rem;
+}
+
+.dashboard-panel h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.text-3d {
+  text-shadow: none;
+  font-style: normal;
+}
+
+/* ───────── Barre latérale ───────── */
+
+.app-sidebar {
+  width: var(--sidebar-w);
+  background: var(--card-bg);
+  border-right: 1px solid var(--border);
+  backdrop-filter: none;
+  padding: 1rem 0.85rem;
+  gap: 0;
+}
+
+.app-sidebar.closed {
+  margin-left: calc(var(--sidebar-w) * -1);
+}
+
+.app-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.1rem 0.5rem 0.6rem;
+}
+
+.app-sidebar-logo img {
+  height: 38px;
+  margin: 0;
+  display: block;
+}
+
+.app-sidebar-close {
+  margin: 0;
+  align-self: auto;
+  border-color: var(--border);
+}
+
+.app-sidebar-scroll {
+  gap: 0.25rem;
+  padding-right: 0.15rem;
+}
+
+.app-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.app-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-nav-group-label {
+  margin: 0 0 0.25rem;
+  padding: 0 0.75rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.app-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 12px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.app-nav-item .icon {
+  flex-shrink: 0;
+}
+
+.app-nav-item:hover {
+  background: rgba(var(--accent-rgb), 0.07);
+  color: var(--text);
+}
+
+.app-nav-item.active {
+  background: rgba(var(--accent-rgb), 0.11);
+  color: var(--accent);
+}
+
+.app-nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: -0.85rem;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+}
+
+.app-nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-nav-tag {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.38rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.app-sidebar-section {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.app-sidebar-section-header {
+  padding: 0 0.5rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.app-sidebar-add {
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.app-sidebar-empty {
+  margin: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.app-sidebar-social-link {
+  border-radius: 12px;
+}
+
+.app-sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.app-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.4rem;
+}
+
+.app-sidebar-user-initial {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+  color: var(--accent-contrast);
+}
+
+.app-sidebar-user-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.app-sidebar-signout {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.app-sidebar-signout:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
+.app-sidebar-toggle {
+  top: 12px;
+  left: 12px;
+  width: 40px;
+  height: 40px;
+  display: none;
+  place-items: center;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+}
+
+@media (max-width: 768px) {
+  .app-sidebar-toggle {
+    display: grid;
+  }
+  .app-sidebar {
+    width: min(86vw, 320px);
+    padding-top: 1rem;
+  }
+  .app-sidebar.closed {
+    margin-left: -100%;
+  }
+}
+
+/* ───────── Barre du haut ───────── */
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 2rem;
+  background: rgba(var(--bg-rgb), 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-topbar-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.app-topbar-search,
+.app-topbar-icon,
+.app-topbar-lang {
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text-muted);
+}
+
+.app-topbar-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 38px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.app-topbar-search:hover,
+.app-topbar-icon:hover {
+  color: var(--text);
+  border-color: var(--accent-2);
+}
+
+.app-topbar-search kbd {
+  font-family: inherit;
+  font-size: 0.68rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.app-topbar-lang {
+  display: inline-flex;
+  height: 38px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.app-topbar-lang button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0 0.7rem;
+  cursor: pointer;
+}
+
+.app-topbar-lang button.active {
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent);
+}
+
+.app-topbar-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .app-topbar {
+    padding: 0 0.75rem 0 4rem; /* laisse la place au bouton du menu */
+  }
+  .app-topbar-search span,
+  .app-topbar-search kbd {
+    display: none;
+  }
+  .app-topbar-search {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .dashboard-main {
+    padding: 1rem 0.9rem 2.5rem;
+  }
+}
+
+/* ───────── Boutons et champs communs ───────── */
+
+.ov-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.2s ease;
+}
+
+.ov-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ov-btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+  color: var(--accent-contrast);
+  box-shadow: 0 8px 22px rgba(var(--accent-rgb), 0.28), 0 0 0 1px rgba(var(--accent-2-rgb), 0.25);
+}
+
+.ov-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(var(--accent-rgb), 0.34), 0 0 24px rgba(var(--accent-2-rgb), 0.4);
+}
+
+.ov-btn-ghost {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--border);
+}
+
+.ov-btn-ghost:hover {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.06);
+}
+
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.inline-form input,
+.auth-card input,
+.contact-form input,
+.contact-form textarea,
+.settings-section input,
+.settings-section select {
+  background: var(--app-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+}
+
+.inline-form button,
+.coming-soon-submit {
+  box-shadow: none;
+}
+
+/* ───────── Tableau de bord (Accueil, Projets, Sécurité, pages « Bientôt ») ───────── */
+
+.ov {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ov-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.75rem;
+  padding: 1.75rem 2rem;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(520px 260px at 12% 0%, rgba(var(--accent-2-rgb), 0.16), transparent 70%),
+    linear-gradient(135deg, rgba(var(--accent-rgb), 0.07), transparent 60%),
+    var(--card-bg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.ov-hero-avatar {
+  width: 168px;
+  height: 168px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  padding: 6px;
+  background: conic-gradient(from 210deg, var(--accent), var(--accent-2), var(--accent));
+  box-shadow: 0 0 44px var(--glow);
+}
+
+.ov-hero-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  background: var(--card-bg);
+}
+
+.ov-hero-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ov-hero-title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  line-height: 1.25;
+}
+
+.ov-hero-text {
+  margin: 0 0 1.1rem;
+  color: var(--text-muted);
+  max-width: 52ch;
+  line-height: 1.55;
+}
+
+.ov-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.ov-stats {
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+  min-width: 190px;
+}
+
+.ov-stats > div {
+  padding: 0.65rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--app-bg);
+}
+
+.ov-stats dt {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.ov-stats dd {
+  margin: 0.1rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.1;
+}
+
+.ov-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.ov-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.35rem 1.4rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.ov-panel-wide {
+  grid-column: span 2;
+}
+
+.ov-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ov-panel-head h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.ov-panel-head h2 .icon {
+  color: var(--accent);
+}
+
+.ov-panel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.ov-panel-link:hover {
+  text-decoration: underline;
+}
+
+.ov-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ov-list a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--text);
+  border: 1px solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.ov-list a:hover {
+  background: rgba(var(--accent-rgb), 0.06);
+  border-color: var(--border);
+}
+
+.ov-list-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-list-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ov-pill {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+}
+
+.ov-pill-hot {
+  color: var(--danger);
+  border-color: rgba(var(--danger-rgb), 0.45);
+}
+
+.ov-empty {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.ov-error {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  color: var(--danger);
+  background: rgba(var(--danger-rgb), 0.08);
+  border: 1px solid rgba(var(--danger-rgb), 0.3);
+}
+
+.ov-soon {
+  display: flex;
+}
+
+.ov-skills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.ov-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--app-bg);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ov-skill .icon {
+  color: var(--accent);
+}
+
+a.ov-skill:hover {
+  border-color: var(--accent-2);
+  background: rgba(var(--accent-2-rgb), 0.08);
+}
+
+.ov-form {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.ov-form input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--app-bg);
+  color: var(--text);
+}
+
+.ov-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.ov-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--app-bg);
+}
+
+.ov-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.ov-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.ov-subtitle {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+}
+
+.ov-bassil {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.ov-bassil-img {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 30px var(--glow);
+}
+
+.ov-checks {
+  flex: 1;
+  min-width: 240px;
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.ov-soon-page {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.ov-soon-icon {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+  border: 1px solid rgba(var(--accent-2-rgb), 0.4);
+}
+
+.ov-soon-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ov-soon-body h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.ov-soon-body p {
+  margin: 0;
+  color: var(--text-muted);
+  max-width: 62ch;
+  line-height: 1.6;
+}
+
+.ov-soon-body .ov-hero-kicker {
+  color: var(--accent);
+}
+
+@media (max-width: 1100px) {
+  .ov-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ov-panel-wide {
+    grid-column: span 2;
+  }
+  .ov-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .ov-stats {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .ov-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov-panel-wide {
+    grid-column: auto;
+  }
+  .ov-hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    padding: 1.4rem 1.1rem;
+  }
+  .ov-hero-avatar {
+    width: 132px;
+    height: 132px;
+  }
+  .ov-hero-actions {
+    justify-content: center;
+  }
+  .ov-stats {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ov-stats > div {
+    padding: 0.5rem;
+  }
+  .ov-stats dd {
+    font-size: 1.25rem;
+  }
+  .ov-soon-page {
+    flex-direction: column;
+    padding: 1.4rem 1.1rem;
+  }
+  .ov-form {
+    flex-direction: column;
+  }
+}
+
+/* ───────── Avatar de LUNA (image officielle ou repère provisoire) ───────── */
+
+.luna-avatar-img {
+  object-fit: cover;
+  object-position: top;
+}
+
+.luna-avatar-fallback {
+  display: inline-grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 1.6em;
+  line-height: 1;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 38%),
+    linear-gradient(135deg, var(--accent-2), var(--accent));
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35), 0 0 30px var(--glow);
+}
+
+.ov-hero-avatar-img.luna-avatar-fallback {
+  font-size: 3.4rem;
+}
+
+.auth-mini-luna.luna-avatar-fallback {
+  font-size: 2.2rem;
+}
+
+/* ───────── Discussion (/luna) ───────── */
+
+.luna-page {
+  min-height: calc(100svh - var(--topbar-h));
+  max-height: calc(var(--visual-viewport-height, 100svh) - var(--topbar-h));
+  background: transparent;
+}
+
+.luna-page-stars {
+  display: none;
+}
+
+.luna-page-content {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  /* lignes : 1-3 en-tête (salutation, projet), 4 messages (extensible), 5 pièce jointe, 6 saisie, 7 rappel */
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
+  align-content: stretch;
+  align-items: start;
+  min-height: 100%;
+  column-gap: 1.5rem;
+  row-gap: 1rem;
+  justify-content: stretch;
+}
+
+.luna-page-content > * {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.luna-page-content > .luna-page-messages { grid-row: 4; align-self: stretch; }
+.luna-page-content > .luna-attachment-preview { grid-row: 5; }
+.luna-page-content > .luna-page-input { grid-row: 6; align-self: end; }
+.luna-page-content > .luna-limit-reminder { grid-row: 7; }
+
+/* Panneau LUNA : avatar, état, micro — à droite sur grand écran, collé en haut. */
+.luna-page-content > .luna-mic-center {
+  grid-column: 2;
+  grid-row: 1 / span 7;
+  position: sticky;
+  top: 1rem;
+  padding: 1.5rem 1.25rem;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(260px 200px at 50% 0%, rgba(var(--accent-2-rgb), 0.16), transparent 70%),
+    var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.luna-mic-wrap {
+  width: 220px;
+  height: 220px;
+}
+
+.luna-mic-ring {
+  background: conic-gradient(from 0deg, var(--accent), var(--accent-2), var(--accent));
+}
+
+.luna-mic-big {
+  width: 184px;
+  height: 184px;
+  background: var(--card-bg);
+}
+
+.luna-mic-status {
+  font-weight: 700;
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+.luna-page-messages {
+  max-height: none;
+  min-height: 38svh;
+  padding: 1rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.luna-message {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  padding: 0.7rem 1rem;
+  border-radius: 16px;
+  max-width: 86%;
+}
+
+.luna-message.assistant {
+  background: rgba(var(--accent-rgb), 0.08);
+  border: 1px solid rgba(var(--accent-2-rgb), 0.28);
+  border-bottom-left-radius: 6px;
+}
+
+.luna-message.user {
+  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+  color: var(--accent-contrast);
+  border-bottom-right-radius: 6px;
+}
+
+.luna-home-greeting {
+  align-items: flex-start;
+  text-align: left;
+  padding: 1.25rem 1.4rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.luna-home-greeting h1 {
+  margin: 0;
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+}
+
+.luna-home-suggestions {
+  justify-content: flex-start;
+}
+
+.luna-home-suggestions button {
+  background: var(--app-bg);
+  border-color: var(--border);
+  font-weight: 600;
+}
+
+.luna-home-suggestions button:hover {
+  border-color: var(--accent-2);
+  background: rgba(var(--accent-2-rgb), 0.08);
+}
+
+.luna-project-select {
+  width: 100%;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+  padding: 0 0.8rem;
+}
+
+.luna-page-input {
+  background: linear-gradient(to top, var(--app-bg) 60%, transparent);
+  padding: 0.6rem 0 0.25rem;
+}
+
+.luna-page-input input {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.luna-page-input input:focus {
+  border-color: var(--accent-2);
+}
+
+.luna-call-return {
+  top: auto;
+  right: 1.5rem;
+  bottom: 5.4rem;
+  z-index: 6;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.luna-call-return:hover {
+  border-color: var(--accent-2);
+}
+
+@media (max-width: 960px) {
+  .luna-page-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto;
+    padding: 0.9rem 0.9rem 1.2rem;
+  }
+  .luna-page-content > .luna-page-messages { grid-row: 5; }
+  .luna-page-content > .luna-attachment-preview { grid-row: 6; }
+  .luna-page-content > .luna-page-input { grid-row: 7; }
+  .luna-page-content > .luna-limit-reminder { grid-row: 8; }
+  .luna-page-content > * {
+    grid-column: 1;
+  }
+  /* Sur mobile, le panneau LUNA passe en tête, compact (avatar + micro côte à côte). */
+  .luna-page-content > .luna-mic-center {
+    grid-column: 1;
+    grid-row: 1;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1.25rem;
+    padding: 0.9rem 1rem;
+  }
+  .luna-mic-wrap {
+    width: 132px;
+    height: 132px;
+  }
+  .luna-mic-big {
+    width: 112px;
+    height: 112px;
+  }
+  .luna-page-messages {
+    min-height: 30svh;
+  }
+  .luna-call-return {
+    bottom: 5rem;
+    right: 1rem;
+  }
+}
+
+/* ───────── Pages d'authentification ───────── */
+
+.auth-page {
+  background:
+    radial-gradient(700px 320px at 50% -8%, rgba(var(--accent-2-rgb), 0.16), transparent 70%),
+    var(--app-bg);
+}
+
+.auth-mini-luna {
+  width: 92px;
+  height: 92px;
+  border: 3px solid var(--accent-2);
+  box-shadow: 0 0 34px var(--glow);
+}
+
+.auth-card {
+  border-radius: 24px;
+}
+
+.auth-card label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.auth-card input:focus {
+  border-color: var(--accent-2);
+}
+
+/* ───────── Prestations de la discussion en mode appel (écran plein écran) ───────── */
+
+.luna-call {
+  background:
+    radial-gradient(640px 360px at 50% 0%, rgba(var(--accent-2-rgb), 0.16), transparent 70%),
+    var(--app-bg);
+}
+
+.luna-call-stage {
+  box-shadow: 0 0 56px var(--glow);
+  border-color: var(--accent-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-btn,
+  .app-nav-item {
+    transition: none;
+  }
+}
+
+.luna-call-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.luna-page-content {
+  row-gap: 0.75rem;
+}
+
+/* Bouton flottant de BASSIL : ne doit jamais recouvrir le bouton d'envoi de la discussion. */
+@media (max-width: 960px) {
+  body:has(.luna-page-input) .bassil-guide-fab {
+    bottom: 5.6rem;
+    right: 1rem;
+    width: 46px;
+    height: 46px;
+  }
+  .luna-call-return {
+    top: calc(var(--topbar-h) + 1.1rem);
+    bottom: auto;
+    right: 1.5rem;
+  }
+}
+
+/* Titre et lien « Retour » des pages du tableau de bord : la barre du haut affiche déjà le titre et la
+   navigation latérale remplace « Retour ». Masqués visuellement mais conservés pour les lecteurs d'écran. */
+.dashboard-panel-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.dashboard-panel {
+  position: relative;
+}
+
+.dashboard-panel-header {
+  justify-content: flex-end;
+}
+
+.profile-avatar-initial {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font-size: 1.6rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+  color: var(--accent-contrast);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+}
+
+.inline-form select,
+.contact-form select,
+.settings-section select {
+  height: 42px;
+  padding: 0 0.8rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--app-bg);
+  color: var(--text);
+}
+
+@media (max-width: 960px) {
+  /* Avatar à gauche, bouton « Appeler LUNA » à droite : ils ne se chevauchent plus. */
+  .luna-page-content > .luna-mic-center {
+    justify-content: flex-start;
+    padding-left: 1.4rem;
+  }
+}

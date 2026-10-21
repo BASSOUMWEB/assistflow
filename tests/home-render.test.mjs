@@ -3,7 +3,7 @@
 // Prouve que la page d'accueil refactorée garde EXACTEMENT la même structure que l'ancienne App.jsx
 // (copie de sécurité src/App.jsx.backup) : mêmes balises, mêmes textes, mêmes tarifs, mêmes liens, mêmes
 // classes. Seuls les STYLES (attributs style="" et bloc <style>) ont le droit de différer depuis la
-// refonte blanche, plus l'icône 💜 devenue 💙 (plus de violet).
+// refonte blanche, plus l'icône 💜 devenue 💙 (plus de violet) et l'ancien avatar remplacé par l'avatar officiel.
 // Méthode : rendu côté serveur (React + serveur Vite en mode SSR) des deux versions, avec le contenu
 // forcé visible, en français et en anglais, puis comparaison caractère par caractère.
 //
@@ -68,6 +68,10 @@ const structure = (html) =>
     .replace(/<style>[\s\S]*?<\/style>/g, '<style/>')
     .replace(/ style="[^"]*"/g, '')
     .replace(/💜/g, '💙')
+    // Avatar : l'ancienne image /luna.png est remplacée par l'avatar officiel via <LunaAvatar />
+    .replace(/\/luna-avatar\.jpg/g, '/luna.png')
+    .replace(/ decoding="async"/g, '')
+    .replace(/luna-avatar-img /g, '')
 
 const render = (Component, props = {}) =>
   renderToStaticMarkup(React.createElement(LanguageProvider, null, React.createElement(Component, props)))

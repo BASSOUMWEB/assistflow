@@ -4,6 +4,8 @@ import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/authStore'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { WHATSAPP_NUMBER, WHATSAPP_DEFAULT_MESSAGE, TELEGRAM_BOT_URL } from '../../config/site'
+import { NAV_GROUPS, EXTRA_ITEMS } from '../../config/navigation'
+import Icon from '../ui/Icon'
 
 function WhatsAppIcon() {
   return (
@@ -46,7 +48,7 @@ function relativeDate(dateStr, lang) {
 export default function AppSidebar() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { lang, t } = useLanguage()
+  const { lang } = useLanguage()
   const profile = useAuthStore((s) => s.profile)
   const session = useAuthStore((s) => s.session)
   const signOut = useAuthStore((s) => s.signOut)
@@ -198,22 +200,32 @@ export default function AppSidebar() {
     navigate('/connexion')
   }
 
-  // "Commentaires" retiré : l'intégration TikTok qui l'alimentait n'est pas accessible aux
-  // petits développeurs (voir le rapport de mise en place) — pas de bouton menant à une
-  // fonctionnalité qui ne marche pas.
-  const TOOLS = [
-    { to: '/dashboard/emails', icon: '📧', label: t('dashboard_emails') },
-    { to: '/dashboard/rendez-vous', icon: '📅', label: t('dashboard_appointments') },
-    { to: '/dashboard/taches', icon: '✅', label: t('dashboard_tasks') },
-    { to: '/dashboard/notes', icon: '📝', label: t('dashboard_notes') },
-    { to: '/dashboard/opportunites', icon: '💼', label: t('dashboard_opportunities') },
-  ]
+  const pick = (text) => text[lang === 'en' ? 'en' : 'fr']
 
   // Numéro à configurer dans src/config/site.js (WHATSAPP_NUMBER) — le bouton reste visible
   // mais pointe vers /contact tant qu'il n'est pas renseigné, plutôt que vers un faux numéro.
   const whatsappHref = WHATSAPP_NUMBER
     ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_DEFAULT_MESSAGE)}`
     : '/contact'
+
+  const renderNavItem = (item) => (
+    <NavLink
+      key={item.id}
+      to={item.to}
+      end={item.end}
+      className={({ isActive }) => `app-nav-item${isActive ? ' active' : ''}`}
+      onClick={closeOnMobile}
+    >
+      <Icon name={item.icon} />
+      <span className="app-nav-label">{pick(item.label)}</span>
+      {item.status === 'soon' && <span className="app-nav-tag">{lang === 'en' ? 'Soon' : 'Bientôt'}</span>}
+      {item.id === 'opportunities' && unseenOpportunities > 0 && (
+        <span className="app-sidebar-badge">{unseenOpportunities}</span>
+      )}
+    </NavLink>
+  )
+
+  const firstName = profile?.first_name || session?.user?.email?.split('@')[0] || 'LUNA'
 
   return (
     <>
@@ -222,8 +234,9 @@ export default function AppSidebar() {
         className="app-sidebar-toggle"
         onClick={() => setOpen((v) => !v)}
         aria-label={lang === 'en' ? 'Menu' : 'Menu'}
+        aria-expanded={open}
       >
-        ☰
+        <Icon name="menu" size={20} />
       </button>
 
       {/* Zone sombre cliquable derrière le menu sur mobile : le fermer en touchant en dehors,
@@ -231,88 +244,111 @@ export default function AppSidebar() {
           (voir CSS), où le menu reste ouvert en permanence à côté du contenu. */}
       {open && <button type="button" className="app-sidebar-overlay" aria-label="Fermer le menu" onClick={() => setOpen(false)} />}
 
-      <aside className={`app-sidebar ${open ? 'open' : 'closed'}`}>
-        <button
-          type="button"
-          className="app-sidebar-close"
-          onClick={() => setOpen(false)}
-          aria-label={lang === 'en' ? 'Close menu' : 'Fermer le menu'}
-        >
-          ✕
-        </button>
-
-        <NavLink to="/luna" className="app-sidebar-logo" onClick={closeOnMobile}>
-          <img src="/logo.png" alt="ASSISTFLOW AI" />
-        </NavLink>
-
-        <NavLink to="/luna" end className="app-sidebar-luna-link" onClick={closeOnMobile}>
-          ✦ {lang === 'en' ? 'Talk to LUNA' : 'Parler à LUNA'}
-        </NavLink>
-
-        <button type="button" className="luna-new-chat" onClick={startNewChat}>
-          + {lang === 'en' ? 'New conversation' : 'Nouvelle conversation'}
-        </button>
+      <aside className={`app-sidebar ${open ? 'open' : 'closed'}`} aria-label={lang === 'en' ? 'Main navigation' : 'Navigation principale'}>
+        <div className="app-sidebar-head">
+          <NavLink to="/dashboard" className="app-sidebar-logo" onClick={closeOnMobile}>
+            <img src="/logo.png" alt="ASSISTFLOW AI" />
+          </NavLink>
+          <button
+            type="button"
+            className="app-sidebar-close"
+            onClick={() => setOpen(false)}
+            aria-label={lang === 'en' ? 'Close menu' : 'Fermer le menu'}
+          >
+            ✕
+          </button>
+        </div>
 
         <div className="app-sidebar-scroll">
-          <div className="luna-chat-list">
-            {chats.map((chat) => (
-              <div key={chat.id} className={`luna-chat-item${chat.id === chatId ? ' active' : ''}`}>
-                {renamingId === chat.id ? (
-                  <input
-                    className="luna-chat-item-rename-input"
-                    value={renameValue}
-                    autoFocus
-                    onChange={(e) => setRenameValue(e.target.value)}
-                    onBlur={() => commitRename(chat.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') e.currentTarget.blur()
-                      if (e.key === 'Escape') setRenamingId(null)
-                    }}
-                  />
-                ) : (
-                  <button type="button" className="luna-chat-item-select" onClick={() => selectChat(chat.id)}>
-                    <span className="luna-chat-item-title">{chat.title}</span>
-                    <span className="luna-chat-item-date">{relativeDate(chat.created_at, lang)}</span>
-                  </button>
-                )}
-                {deleteConfirmId === chat.id ? (
-                  <span className="luna-chat-item-confirm">
-                    <button type="button" onClick={() => deleteChat(chat.id)} aria-label="Confirmer">
-                      ✓
-                    </button>
-                    <button type="button" onClick={() => setDeleteConfirmId(null)} aria-label="Annuler">
-                      ✕
-                    </button>
-                  </span>
-                ) : renamingId !== chat.id ? (
-                  <span className="luna-chat-item-actions">
-                    <button
-                      type="button"
-                      className="luna-chat-item-rename"
-                      onClick={() => startRename(chat)}
-                      aria-label={lang === 'en' ? 'Rename' : 'Renommer'}
-                      title={lang === 'en' ? 'Rename' : 'Renommer'}
-                    >
-                      ✏️
-                    </button>
-                    <button
-                      type="button"
-                      className="luna-chat-item-delete"
-                      onClick={() => setDeleteConfirmId(chat.id)}
-                      aria-label={lang === 'en' ? 'Delete' : 'Supprimer'}
-                      title={lang === 'en' ? 'Delete' : 'Supprimer'}
-                    >
-                      🗑️
-                    </button>
-                  </span>
-                ) : null}
+          <nav className="app-nav" aria-label={lang === 'en' ? 'Sections' : 'Sections'}>
+            {NAV_GROUPS.map((group) => (
+              <div key={group.id} className="app-nav-group">
+                <p className="app-nav-group-label">{pick(group.label)}</p>
+                {group.items.map(renderNavItem)}
               </div>
             ))}
+            <div className="app-nav-group">
+              <p className="app-nav-group-label">{lang === 'en' ? 'More' : 'Plus'}</p>
+              {EXTRA_ITEMS.map(renderNavItem)}
+            </div>
+          </nav>
+
+          <div className="app-sidebar-section">
+            <div className="app-sidebar-section-header">
+              <span>{lang === 'en' ? 'Recent conversations' : 'Conversations récentes'}</span>
+              <button
+                type="button"
+                className="app-sidebar-add"
+                onClick={startNewChat}
+                aria-label={lang === 'en' ? 'New conversation' : 'Nouvelle conversation'}
+                title={lang === 'en' ? 'New conversation' : 'Nouvelle conversation'}
+              >
+                +
+              </button>
+            </div>
+            <div className="luna-chat-list">
+              {chats.map((chat) => (
+                <div key={chat.id} className={`luna-chat-item${chat.id === chatId ? ' active' : ''}`}>
+                  {renamingId === chat.id ? (
+                    <input
+                      className="luna-chat-item-rename-input"
+                      value={renameValue}
+                      autoFocus
+                      onChange={(e) => setRenameValue(e.target.value)}
+                      onBlur={() => commitRename(chat.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') e.currentTarget.blur()
+                        if (e.key === 'Escape') setRenamingId(null)
+                      }}
+                    />
+                  ) : (
+                    <button type="button" className="luna-chat-item-select" onClick={() => selectChat(chat.id)}>
+                      <span className="luna-chat-item-title">{chat.title}</span>
+                      <span className="luna-chat-item-date">{relativeDate(chat.created_at, lang)}</span>
+                    </button>
+                  )}
+                  {deleteConfirmId === chat.id ? (
+                    <span className="luna-chat-item-confirm">
+                      <button type="button" onClick={() => deleteChat(chat.id)} aria-label="Confirmer">
+                        ✓
+                      </button>
+                      <button type="button" onClick={() => setDeleteConfirmId(null)} aria-label="Annuler">
+                        ✕
+                      </button>
+                    </span>
+                  ) : renamingId !== chat.id ? (
+                    <span className="luna-chat-item-actions">
+                      <button
+                        type="button"
+                        className="luna-chat-item-rename"
+                        onClick={() => startRename(chat)}
+                        aria-label={lang === 'en' ? 'Rename' : 'Renommer'}
+                        title={lang === 'en' ? 'Rename' : 'Renommer'}
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        type="button"
+                        className="luna-chat-item-delete"
+                        onClick={() => setDeleteConfirmId(chat.id)}
+                        aria-label={lang === 'en' ? 'Delete' : 'Supprimer'}
+                        title={lang === 'en' ? 'Delete' : 'Supprimer'}
+                      >
+                        🗑️
+                      </button>
+                    </span>
+                  ) : null}
+                </div>
+              ))}
+              {chats.length === 0 && (
+                <p className="app-sidebar-empty">{lang === 'en' ? 'No conversation yet.' : 'Aucune conversation pour le moment.'}</p>
+              )}
+            </div>
           </div>
 
           <div className="app-sidebar-section">
             <div className="app-sidebar-section-header">
-              <span>📁 {lang === 'en' ? 'Projects' : 'Projets'}</span>
+              <span>{lang === 'en' ? 'My projects' : 'Mes projets'}</span>
               <button
                 type="button"
                 className="app-sidebar-add"
@@ -354,27 +390,17 @@ export default function AppSidebar() {
                   </button>
                 </div>
               ))}
+              {projects.length === 0 && (
+                <p className="app-sidebar-empty">{lang === 'en' ? 'No project yet.' : 'Aucun projet pour le moment.'}</p>
+              )}
             </div>
           </div>
 
           <div className="app-sidebar-section">
             <div className="app-sidebar-section-header">
-              <span>{lang === 'en' ? 'Tools' : 'Outils'}</span>
+              <span>{lang === 'en' ? 'Contact LUNA' : 'Joindre LUNA'}</span>
             </div>
             <nav className="app-sidebar-tools">
-              {TOOLS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) => (isActive ? 'active' : '')}
-                  onClick={closeOnMobile}
-                >
-                  {item.icon} {item.label}
-                  {item.to === '/dashboard/opportunites' && unseenOpportunities > 0 && (
-                    <span className="app-sidebar-badge">{unseenOpportunities}</span>
-                  )}
-                </NavLink>
-              ))}
               <a
                 href={whatsappHref}
                 target={WHATSAPP_NUMBER ? '_blank' : undefined}
@@ -399,14 +425,11 @@ export default function AppSidebar() {
         </div>
 
         <div className="app-sidebar-footer">
-          <div className="app-sidebar-footer-row">
-            <NavLink
-              to="/dashboard/parametres"
-              className={({ isActive }) => (isActive ? 'active' : '')}
-              onClick={closeOnMobile}
-            >
-              ⚙️ {t('dashboard_settings')}
-            </NavLink>
+          <div className="app-sidebar-user">
+            <span className="app-sidebar-user-initial" aria-hidden="true">
+              {firstName.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="app-sidebar-user-name">{firstName}</span>
             <span className={`plan-badge plan-${profile?.plan ?? 'free'}`}>{(profile?.plan ?? 'free').toUpperCase()}</span>
           </div>
           <button type="button" className="app-sidebar-signout" onClick={handleSignOut}>

@@ -12,6 +12,8 @@
   --bg-rgb: 255, 255, 255;
   --bg-elev: #f6f8fb;
   --surface: #f6f8fb;
+  --app-bg: #f3f6fb; /* fond de l'application (derrière les cartes) */
+  --card-bg: #ffffff; /* cartes, barre latérale */
   --text: #0b1220;
   --text-muted: #5b6577;
   --fg-rgb: 11, 18, 32;
@@ -45,6 +47,8 @@
   --bg-rgb: 10, 10, 10;
   --bg-elev: #161616;
   --surface: #161616;
+  --app-bg: #0a0a0a;
+  --card-bg: #161616;
   --text: #ffffff;
   --text-muted: #a8b0bf;
   --fg-rgb: 255, 255, 255;

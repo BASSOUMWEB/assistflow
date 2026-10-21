@@ -1,11 +1,11 @@
+import LunaAvatar from "../ui/LunaAvatar";
 
 
 // Héros : photo de LUNA (jamais retirée), égaliseur, salutation, titre, boutons.
 export default function Hero({ t, lang, greeting, speaking, session }) {
   return (
             <section style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "100px 20px 60px", textAlign: "center", color: "var(--text)", animation: "fadeIn 1.5s ease forwards" }}>
-              <img
-                src="/luna.png"
+              <LunaAvatar
                 alt="LUNA"
                 className={`luna-hero-avatar${speaking ? " is-speaking" : ""}`}
                 style={{ width: 220, height: 220, borderRadius: "50%", objectFit: "cover", objectPosition: "top", border: "3px solid var(--accent-2)", boxShadow: "0 0 60px rgba(var(--accent-2-rgb),0.45), 0 0 120px rgba(var(--accent-rgb),0.18)", marginBottom: 20 }}

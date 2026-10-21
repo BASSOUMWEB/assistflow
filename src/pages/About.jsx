@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import GlassCard from '../components/ui/GlassCard'
 import { useSEO } from '../hooks/useSEO'
 import { SITE_NAME } from '../config/site'
+import LunaAvatar from '../components/ui/LunaAvatar'
 
 const TEAM = [
   { name: 'LUNA', role: 'Assistante IA', emoji: '🌙' },
@@ -26,7 +27,7 @@ export default function About() {
   return (
     <div className="page-container">
       <section className="page-hero">
-        <img src="/luna.png" alt="LUNA, assistante IA d'ASSISTFLOW AI" className="page-hero-photo" />
+        <LunaAvatar alt="LUNA, assistante IA d'ASSISTFLOW AI" className="page-hero-photo" />
         <h1 className="text-3d">Qui sommes-nous</h1>
         <p className="page-hero-subtitle">L'histoire d'ASSISTFLOW AI et de LUNA</p>
       </section>

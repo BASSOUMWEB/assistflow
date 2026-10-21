@@ -4,6 +4,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useLunaVoice } from '../../hooks/useLunaVoice'
 import GlassCard from './GlassCard'
 import MagneticButton from './MagneticButton'
+import LunaAvatar from './LunaAvatar'
 
 function steps(firstName) {
   return [
@@ -55,7 +56,7 @@ export default function OnboardingTutorial({ onComplete }) {
   return (
     <div className="onboarding-overlay">
       <GlassCard className="onboarding-modal">
-        <img src="/luna.png" alt="LUNA" className="onboarding-avatar" />
+        <LunaAvatar alt="LUNA" className="onboarding-avatar" />
         <h2>{stepList[step].title}</h2>
         <p>{stepList[step].text}</p>
         <div className="onboarding-dots">

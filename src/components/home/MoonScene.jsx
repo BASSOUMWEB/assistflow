@@ -114,6 +114,10 @@ export default function MoonScene({ onArrived }) {
         camera.position.z = cameraZ;
         if (cameraZ <= 0 && !entered) {
           entered = true;
+          // Une fois « entré » dans la lune, la caméra est à l'intérieur de l'anneau : il traverserait
+          // l'écran en bande colorée derrière le contenu. On le masque, avec l'atmosphère.
+          ring.visible = false;
+          atmos.visible = false;
           onArrivedRef.current();
         }
       }

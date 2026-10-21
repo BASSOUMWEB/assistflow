@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 // le menu lui-même reste toujours visible pour changer de section sans repasser par ici.
 export default function BackToLuna() {
   return (
-    <Link to="/luna" className="dashboard-back-link">
+    <Link to="/dashboard" className="dashboard-back-link">
       ← Retour
     </Link>
   )
